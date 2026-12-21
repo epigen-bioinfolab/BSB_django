@@ -117,9 +117,9 @@ AUTHENTICATION_BACKENDS = ['core.backends.UsernameOrEmailBackend']
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
-CSRF_TRUSTED_ORIGINS = ["https://bab-bd.org", "https://www.bab-bd.org"]
+CSRF_TRUSTED_ORIGINS = ["https://bsb-bd.org", "https://www.bsb-bd.org"]
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
@@ -139,3 +139,7 @@ MAILERS = {
 LOGIN_URL = 'core:signin'
 LOGIN_REDIRECT_URL = 'core:home'
 LOGOUT_REDIRECT_URL = 'core:home'
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True

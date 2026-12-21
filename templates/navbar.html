@@ -1,0 +1,98 @@
+{% load static %}
+<!-- START PRELOADER -->
+		<div class="preloader">
+			<div class="spinner">
+				<div class="double-bounce1"></div>
+				<div class="double-bounce2"></div>
+			</div>
+		</div>
+		<!-- END PRELOADER -->
+
+
+<!-- START NAVBAR -->
+		<div class="site-mobile-menu site-navbar-target">
+		  <div class="site-mobile-menu-header">
+			<div class="site-mobile-menu-close mt-3">
+			  <span class="icon-close2 js-menu-toggle"></span>
+			</div>
+		  </div>
+		  <div class="site-mobile-menu-body"></div>
+		</div>
+	   
+		<header class="site-navbar js-sticky-header site-navbar-target" role="banner">
+		  <div class="container">
+			<div class="row align-items-center">       
+			  <div class="col-6 col-xl-2">
+				<h1 class="mb-0 site-logo"><a href="{% url 'core:home' %}"><img src="{% static 'img/logo.png' %}" alt=""></a></h1>
+			  </div>
+			  <div class="col-12 col-md-10 d-none d-xl-block">
+				<nav class="site-navigation position-relative text-right" role="navigation">
+				  <ul class="site-menu main-menu js-clone-nav mr-auto d-none d-lg-block">
+				  {% with u=request.resolver_match.url_name %}
+					<li {% if u == 'home' %}class="active"{% endif %}>
+					  <a href="{% url 'core:home' %}" class="nav-link">Home</a>
+					</li>
+					<li {% if u == 'about' %}class="active"{% endif %}><a class="nav-link" href="{% url 'core:about' %}">About</a></li>
+					<li class="has-children {% if u == 'members' %}active{% endif %}">
+					  <a href="{% url 'core:members' 'general' %}" class="nav-link">Members</a>
+					  <ul class="dropdown">
+						<li><a href="{% url 'core:members' 'life' %}" class="nav-link">Life Member</a></li>
+						<li><a href="{% url 'core:members' 'honorary' %}" class="nav-link">Honorary Member</a></li>
+						<li><a href="{% url 'core:members' 'general' %}" class="nav-link">General Member</a></li>
+						<li><a href="{% url 'core:members' 'foreign' %}" class="nav-link">Foreign Member</a></li>
+					  </ul>
+					</li>
+					<li class="has-children {% if u == 'activities' or u == 'service' or u == 'single_service' or u == 'policy_and_advocacy' %}active{% endif %}">
+					  <a href="{% url 'core:activities' %}" class="nav-link">Activities</a>
+					  <ul class="dropdown">
+						<li><a href="{% url 'core:policy_and_advocacy' %}" class="nav-link">Policy and Advocacy</a></li>
+						<li><a href="{% url 'core:single_service' %}" class="nav-link">Research Collaboration</a></li>
+						<li><a href="{% url 'core:single_service' %}" class="nav-link">Scientific Dissemination</a></li>
+						<li><a href="{% url 'core:single_service' %}" class="nav-link">Public Awareness</a></li>
+						<li><a href="{% url 'core:single_service' %}" class="nav-link">Achievements</a></li>
+					  </ul>
+					</li>
+					<li class="has-children">
+					  <a href="{% url 'core:news' %}" class="nav-link">Publication</a>
+					  <ul class="dropdown">
+						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Notice</a></li>
+						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Annual Reports</a></li>
+						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Newsletter</a></li>
+						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Special Publications</a></li>
+					  </ul>
+					</li>
+					<li {% if u == 'news' or u == 'news_detail' %}class="active"{% endif %}>
+					  <a href="{% url 'core:news' %}" class="nav-link">News</a>
+					</li>
+					<li {% if u == 'events' %}class="active"{% endif %}>
+					  <a href="{% url 'core:events' %}" class="nav-link">Events</a>
+					</li>
+					<li {% if u == 'contact' %}class="active"{% endif %}><a class="nav-link" href="{% url 'core:contact' %}">Contact</a></li>
+					{% if user.is_authenticated %}
+					<li class="has-children {% if u == 'my_profile' or u == 'profile' or u == 'profile_edit' or u == 'settings' or u == 'password_change' %}active{% endif %}">
+					  <a href="{% url 'core:my_profile' %}" class="nav-link nav-username" style="text-transform:none !important;">{{ user.username }}</a>
+					  <ul class="dropdown">
+						<li><a href="{% url 'core:my_profile' %}" class="nav-link">Profile</a></li>
+						<li><a href="{% url 'core:settings' %}" class="nav-link">Settings</a></li>
+						<li><a href="#" class="nav-link" onclick="document.getElementById('signout-form').submit(); return false;">Sign Out</a></li>
+					  </ul>
+					</li>
+					{% else %}
+					<li {% if u == 'signup' %}class="active"{% endif %}><a href="{% url 'core:signup' %}" class="nav-link">Sign Up</a></li>
+					<li {% if u == 'signin' %}class="active"{% endif %}><a href="{% url 'core:signin' %}" class="nav-link">Sign In</a></li>
+					{% endif %}
+				  {% endwith %}
+				  </ul>
+
+				</nav>
+			  </div>
+			   <div class="col-6 d-inline-block d-xl-none ml-md-0 py-3" style="position: relative; top: 3px;">
+			   <a href="#" class="site-menu-toggle js-menu-toggle float-right"><span class="icon-menu h3"></span></a>
+			   </div>
+			</div>
+		  </div>
+		</header>
+	   {% if user.is_authenticated %}
+	   <form id="signout-form" method="post" action="{% url 'core:signout' %}" style="display:none;">{% csrf_token %}</form>
+	   {% endif %}
+	   <!-- END NAVBAR-->

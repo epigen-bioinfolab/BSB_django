@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create account | BSB{% endblock %}
+
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+
+{% block content %}
+
+		<section class="section-top pf-hero" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Create your account</h1>
+						<p>Join the Bangladesh Society for Bioinformatics.</p>
+					</div>
+				  </div>
+				</div>
+			</div>
+		</section>
+
+		<div class="pf-page">
+			<div class="pf pf-narrow pf-auth">
+				<div class="pf-card">
+					<form method="post" action="{% url 'core:signup' %}">
+						{% csrf_token %}
+						{% for e in form.non_field_errors %}<div class="pf-alert bad" role="alert">{{ e }}</div>{% endfor %}
+
+						<div class="pf-grid">
+							<div class="pf-span">
+								<label class="pf-label" for="{{ form.username.id_for_label }}">Username</label>
+								{{ form.username }}
+								{% for e in form.username.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+								<div class="pf-help">3 to 30 letters, numbers, hyphens or underscores. It is also your profile address, and you can sign in with it or your email.</div>
+							</div>
+							<div class="pf-span">
+								<label class="pf-label" for="{{ form.email.id_for_label }}">Email address</label>
+								{{ form.email }}
+								{% for e in form.email.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+							</div>
+							<div>
+								<label class="pf-label" for="{{ form.password1.id_for_label }}">Password</label>
+								{{ form.password1 }}
+								{% for e in form.password1.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+							</div>
+							<div>
+								<label class="pf-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
+								{{ form.password2 }}
+								{% for e in form.password2.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+							</div>
+							<div class="pf-span pf-help" style="margin-top:-6px;">Use at least 8 characters. Avoid common passwords and all-number passwords.</div>
+						</div>
+
+						<p class="pf-muted" style="font-size:13.5px; margin:18px 0 16px;">An administrator reviews new profiles before they appear on the public members pages.</p>
+						<button type="submit" class="pf-btn pf-block">Create account</button>
+					</form>
+					<p class="pf-switch">Already have an account? <a href="{% url 'core:signin' %}">Sign in</a></p>
+				</div>
+			</div>
+		</div>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Events{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Our Annual Events</h1>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<!-- START EVENTS LIST -->
+		<section class="portfolio_project_area section-padding">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/1.jpeg' %}" class="img-fluid" alt="Annual Bioinformatics Conference" />
+						<h1>01</h1>
+						<h2>Annual Bioinformatics Conference</h2>
+						<p>[Date] | [Venue]<br />Our yearly gathering of researchers, students, and industry professionals. The event features keynote talks, oral and poster presentations, and panel discussions on genomics, computational biology, and data-driven life science research in Bangladesh.</p>
+						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/2.jpeg' %}" class="img-fluid" alt="Hands-on Workshop" />
+						<h1>02</h1>
+						<h2>Hands-on Genomics Data Analysis Workshop</h2>
+						<p>[Date] | [Venue]<br />A practical workshop for beginners covering sequence analysis, command-line tools, and basic scripting in Python and R. Participants work through guided exercises with sample datasets and mentor support.</p>
+						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/3.jpeg' %}" class="img-fluid" alt="Scientific Seminar Series" />
+						<h1>03</h1>
+						<h2>Scientific Seminar Series</h2>
+						<p>[Date] | [Venue]<br />An open seminar where national and international scientists share recent findings in areas such as precision medicine, microbial genomics, and machine learning in biology, followed by a Q&A session with the audience.</p>
+						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/4.jpeg' %}" class="img-fluid" alt="Public Awareness Program" />
+						<h1>04</h1>
+						<h2>Public Awareness Program</h2>
+						<p>[Date] | [Venue]<br />A community event that introduces students and the public to bioinformatics, genomics, and their role in healthcare, agriculture, and the environment, with short talks and interactive activities.</p>
+						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END EVENTS LIST -->
+
+{% endblock %}

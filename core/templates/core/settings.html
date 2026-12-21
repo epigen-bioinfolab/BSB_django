@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Settings | BSB{% endblock %}
+
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top pf-hero" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Settings</h1>
+						<p>Manage your sign-in details and password.</p>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<div class="pf-page">
+			<div class="pf pf-narrow" style="max-width:640px;">
+
+				{% if saved %}<div class="pf-alert ok" role="status">Your settings were saved.{% if profile_url %} Your profile address is <a href="{{ profile_url }}">{{ profile_url }}</a>.{% endif %}</div>{% endif %}
+				{% if password_changed %}<div class="pf-alert ok" role="status">Your password was changed.</div>{% endif %}
+
+				<div class="pf-card">
+					<h3>Account</h3>
+					<form method="post">
+						{% csrf_token %}
+						{% for e in form.non_field_errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+						{% for field in form %}
+						<div class="pf-field">
+							<label class="pf-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+							{{ field }}
+							{% if field.help_text %}<div class="pf-help">{{ field.help_text }}</div>{% endif %}
+							{% for e in field.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+						</div>
+						{% endfor %}
+						<button type="submit" class="pf-btn">Save changes</button>
+					</form>
+				</div>
+
+				<div class="pf-card">
+					<h3>Password</h3>
+					<a class="pf-btn ghost" href="{% url 'core:password_change' %}">Change password</a>
+				</div>
+
+				<div class="pf-card">
+					<h3>Your member profile</h3>
+					<p class="pf-muted">Your photo, biography and research details are edited on the profile page. Your profile address is your username.</p>
+					<a class="pf-btn ghost" href="{% url 'core:profile_edit' %}">Edit profile</a>
+				</div>
+
+			</div>
+		</div>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Portfolio{% endblock %}
+
+{% block content %}
+		
+		<!-- START SECTION TOP -->
+		<section class="section-top" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Our Activities</h1>		
+					</div>
+				  </div><!--- END COL -->				  
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+		
+		<!-- START PORTFOLIO PROJECT -->
+		<section class="portfolio_project_area section-padding">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/1.jpeg' %}" class="img-fluid" alt="Annual bioinformatics conference" />
+						<h1>01</h1>
+						<h2>Annual Bioinformatics Conference</h2>
+						<p>Our flagship yearly gathering brings together researchers, students, and industry professionals from across the country. The programme includes keynote talks, oral and poster presentations, and panel discussions on genomics, computational biology, and the future of data-driven life science research in Bangladesh.</p>
+						<a class="btn_one" href="{% url 'core:single_service' %}">View Project</a>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/2.jpeg' %}" class="img-fluid" alt="Hands-on workshop" />
+						<h1>02</h1>
+						<h2>Hands-on Genomics Data Analysis Workshop</h2>
+						<p>A practical training programme where participants learn sequence analysis, working with command-line tools, and basic scripting in Python and R. The workshop is designed for beginners and includes guided exercises, sample datasets, and mentor support throughout.</p>
+						<a class="btn_one" href="{% url 'core:single_service' %}">View Project</a>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/3.jpeg' %}" class="img-fluid" alt="Seminar series" />
+						<h1>03</h1>
+						<h2>Guest Lecture and Seminar Series</h2>
+						<p>A regular series of talks by national and international scientists on topics such as precision medicine, microbial genomics, and machine learning in biology. Each session ends with an open Q&A, giving students direct access to experienced researchers.</p>
+						<a class="btn_one" href="{% url 'core:single_service' %}">View Project</a>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/activities/4.jpeg' %}" class="img-fluid" alt="University outreach" />
+						<h1>04</h1>
+						<h2>University Outreach and Career Talks</h2>
+						<p>Visits to universities and colleges to introduce students to bioinformatics as a career path. The sessions cover study options, research opportunities, and open resources, and connect young researchers with mentors in academia and industry.</p>
+						<a class="btn_one" href="{% url 'core:single_service' %}">View Project</a>
+					</div>
+				  </div><!--- END COL -->				  
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END PORTFOLIO PROJECT -->
+		
+{% endblock %}

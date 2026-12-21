@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.display_name }} | BSB{% endblock %}
+
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top pf-hero" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Member Profile</h1>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<div class="pf-page">
+			<div class="pf">
+
+				{% if is_owner and profile.status != 'approved' %}
+				<div class="pf-alert" role="status">
+					Your profile is <strong>{{ profile.get_status_display|lower }}</strong>, so only you and the administrators can see it.
+					{% if not profile.category %}An administrator also needs to assign your member category.{% endif %}
+				</div>
+				{% endif %}
+
+				<!-- HEADER -->
+				<div class="pf-card">
+					<div class="pf-head">
+						<div><img src="{{ profile.photo_url }}" class="pf-photo" alt="{{ profile.display_name }}" /></div>
+						<div>
+							<h2>{{ profile.display_name }}</h2>
+							{% if profile.handle %}<p class="pf-handle">@{{ profile.handle }}</p>{% endif %}
+							{% if profile.designation %}<p><strong>{{ profile.designation }}</strong></p>{% endif %}
+							{% if profile.department %}<p class="pf-muted" style="margin-bottom:2px;">{{ profile.department }}</p>{% endif %}
+							{% if profile.institution %}<p class="pf-muted">{{ profile.institution }}</p>{% endif %}
+							<div>
+								{% if profile.category %}<span class="pf-chip cat">{{ profile.category.name }}</span>{% endif %}
+								{% for topic in profile.interests %}<span class="pf-chip">{{ topic }}</span>{% endfor %}
+							</div>
+							{% if is_owner %}
+							<div class="pf-actions"><a class="pf-btn" href="{% url 'core:profile_edit' %}">Edit profile</a></div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+
+				<!-- SHORT BIOGRAPHY -->
+				<div class="pf-card">
+					<h3>Short Biography</h3>
+					{% if profile.bio %}{{ profile.bio|linebreaks }}{% else %}<p class="pf-muted">Nothing added yet.</p>{% endif %}
+				</div>
+
+				<!-- DETAILS -->
+				<div class="pf-card">
+					<div class="pf-tabs" role="tablist">
+						<button type="button" class="pf-tab is-active" data-target="pane-edu" role="tab">Education</button>
+						<button type="button" class="pf-tab" data-target="pane-exp" role="tab">Experience</button>
+						<button type="button" class="pf-tab" data-target="pane-res" role="tab">Research Activities</button>
+						<button type="button" class="pf-tab" data-target="pane-mem" role="tab">Membership</button>
+						<button type="button" class="pf-tab" data-target="pane-pub" role="tab">Publication</button>
+						<button type="button" class="pf-tab" data-target="pane-awd" role="tab">Award</button>
+						<button type="button" class="pf-tab" data-target="pane-con" role="tab">Contact</button>
+					</div>
+
+					<div class="pf-pane" id="pane-edu" role="tabpanel">
+						{% if education %}
+						<div class="pf-table-wrap">
+						<table class="pf-table">
+							<thead><tr><th>Degree Name</th><th>Group/Major Subject</th><th>Board/Institute</th><th>Country</th><th>Passing Year</th></tr></thead>
+							<tbody>
+							{% for e in education %}
+							<tr><td>{{ e.degree }}</td><td>{{ e.major }}</td><td>{{ e.institute }}</td><td>{{ e.country }}</td><td>{{ e.year|default_if_none:"" }}</td></tr>
+							{% endfor %}
+							</tbody>
+						</table>
+						</div>
+						{% else %}<p class="pf-muted">Nothing added yet.</p>{% endif %}
+					</div>
+
+					<div class="pf-pane" id="pane-exp" role="tabpanel" hidden>
+						{% for x in experience %}
+						<div class="pf-item">
+							<strong>{{ x.position }}</strong>, {{ x.organization }}
+							{% if x.start_year %}<div class="pf-muted">{{ x.start_year }} &ndash; {% if x.end_year %}{{ x.end_year }}{% else %}Present{% endif %}</div>{% endif %}
+							{% if x.description %}<div style="margin-top:4px;">{{ x.description|linebreaksbr }}</div>{% endif %}
+						</div>
+						{% empty %}<p class="pf-muted">Nothing added yet.</p>{% endfor %}
+					</div>
+
+					<div class="pf-pane" id="pane-res" role="tabpanel" hidden>
+						{% for r in research %}
+						<div class="pf-item">
+							<strong>{{ r.title }}</strong>
+							{% if r.description %}<div style="margin-top:4px;">{{ r.description|linebreaksbr }}</div>{% endif %}
+						</div>
+						{% empty %}<p class="pf-muted">Nothing added yet.</p>{% endfor %}
+					</div>
+
+					<div class="pf-pane" id="pane-mem" role="tabpanel" hidden>
+						{% for m in memberships %}
+						<div class="pf-item">
+							<strong>{{ m.organization }}</strong>{% if m.role %}, {{ m.role }}{% endif %}
+							{% if m.year %}<span class="pf-muted"> (since {{ m.year }})</span>{% endif %}
+						</div>
+						{% empty %}<p class="pf-muted">Nothing added yet.</p>{% endfor %}
+					</div>
+
+					<div class="pf-pane" id="pane-pub" role="tabpanel" hidden>
+						{% for p in publications %}
+						<div class="pf-item">
+							{% if p.authors %}{{ p.authors }}{% endif %}{% if p.year %} ({{ p.year }}){% endif %}.
+							<strong>{{ p.title }}</strong>.
+							{% if p.journal %}<em>{{ p.journal }}</em>.{% endif %}
+							{% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener">View</a>{% endif %}
+						</div>
+						{% empty %}<p class="pf-muted">Nothing added yet.</p>{% endfor %}
+					</div>
+
+					<div class="pf-pane" id="pane-awd" role="tabpanel" hidden>
+						{% for a in awards %}
+						<div class="pf-item">
+							<strong>{{ a.title }}</strong>{% if a.organization %}, {{ a.organization }}{% endif %}
+							{% if a.year %}<span class="pf-muted"> ({{ a.year }})</span>{% endif %}
+						</div>
+						{% empty %}<p class="pf-muted">Nothing added yet.</p>{% endfor %}
+					</div>
+
+					<div class="pf-pane" id="pane-con" role="tabpanel" hidden>
+						{% if profile.show_email and profile.user.email or profile.show_phone and profile.phone or profile.website or profile.orcid or profile.google_scholar %}
+						<dl class="pf-dl">
+							{% if profile.show_email and profile.user.email %}<dt>Email</dt><dd><a href="mailto:{{ profile.user.email }}">{{ profile.user.email }}</a></dd>{% endif %}
+							{% if profile.show_phone and profile.phone %}<dt>Phone</dt><dd>{{ profile.phone }}</dd>{% endif %}
+							{% if profile.website %}<dt>Website</dt><dd><a href="{{ profile.website }}" target="_blank" rel="noopener">{{ profile.website }}</a></dd>{% endif %}
+							{% if profile.orcid %}<dt>ORCID</dt><dd><a href="https://orcid.org/{{ profile.orcid }}" target="_blank" rel="noopener">{{ profile.orcid }}</a></dd>{% endif %}
+							{% if profile.google_scholar %}<dt>Google Scholar</dt><dd><a href="{{ profile.google_scholar }}" target="_blank" rel="noopener">Profile</a></dd>{% endif %}
+						</dl>
+						{% else %}<p class="pf-muted">No public contact details.</p>{% endif %}
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+	var tabs = document.querySelectorAll('.pf-tab');
+	tabs.forEach(function (tab) {
+		tab.addEventListener('click', function () {
+			tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+			document.querySelectorAll('.pf-pane').forEach(function (p) {
+				p.hidden = (p.id !== tab.dataset.target);
+			});
+		});
+	});
+})();
+</script>
+{% endblock %}

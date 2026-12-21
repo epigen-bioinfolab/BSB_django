@@ -1,0 +1,76 @@
+{% load static %}
+<!-- START FOOTER -->
+		<div class="footer" style="background-image: url({% static 'img/bg/footer.png' %});  background-size:cover;">
+			<div class="container">		
+				<div class="row footer_bg">						
+					<div class="col-lg-3 col-sm-6 col-xs-12">
+						<div class="footer_logo">
+							<a href="{% url 'core:home' %}"><img src="{% static 'img/logo.png' %}" alt="Bangladesh Society for Bioinformatics" /></a>
+							<p>Bangladesh Society for Bioinformatics brings together students, researchers, and professionals to advance computational biology and genomics in Bangladesh.</p>
+						</div>
+						<div class="social_profile">
+							<ul>
+								<li><a href="#" class="f_facebook"><i class="fa fa-facebook" title="Facebook"></i></a></li>
+								<li><a href="#" class="f_twitter"><i class="fa fa-youtube" title="YouTube"></i></a></li>
+								<li><a href="#" class="f_instagram"><i class="fa fa-instagram" title="Instagram"></i></a></li>
+								<li><a href="#" class="f_linkedin"><i class="fa fa-linkedin" title="LinkedIn"></i></a></li>
+							</ul>
+						</div>							
+					</div><!--- END COL -->						
+					<div class="col-lg-2 col-sm-6 col-xs-12">
+						<div class="single_footer">
+							<h4>Quick Links</h4>
+							<ul>
+								<li><a href="{% url 'core:home' %}">Home</a></li>
+								<li><a href="{% url 'core:about' %}">About</a></li>
+								<li><a href="{% url 'core:portfolio' %}">Portfolio</a></li>
+								<li><a href="{% url 'core:news' %}">News</a></li>
+								<li><a href="{% url 'core:blog_sidebar' %}">Events</a></li>
+								<li><a href="{% url 'core:contact' %}">Contact</a></li>
+							</ul>
+						</div>
+					</div><!--- END COL -->	
+					<div class="col-lg-2 col-sm-6 col-xs-12">
+						<div class="single_footer">
+							<h4>Activities</h4>
+							<ul>
+								<li><a href="{% url 'core:single_service' %}">Policy and Advocacy</a></li>
+								<li><a href="{% url 'core:single_service' %}">Research Collaboration</a></li>
+								<li><a href="{% url 'core:single_service' %}">Scientific Dissemination</a></li>
+								<li><a href="{% url 'core:single_service' %}">Public Awareness</a></li>
+								<li><a href="{% url 'core:single_service' %}">Achievements</a></li>
+							</ul>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-6 col-xs-12">
+						<div class="single_footer">
+							<h4>Publication</h4>
+							<ul>
+								<li><a href="{% url 'core:blog_single' %}">Notice</a></li>
+								<li><a href="{% url 'core:blog_single' %}">Annual Reports</a></li>
+								<li><a href="{% url 'core:blog_single' %}">Newsletter</a></li>
+								<li><a href="{% url 'core:blog_single' %}">Special Publications</a></li>
+							</ul>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-3 col-sm-6 col-xs-12">
+						<div class="newsletter-form">
+							<h4>Subscribe for Updates</h4>
+							 <form id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" method="post">
+								{% csrf_token %}
+								<div class="input-group input-group-lg newsletter">
+									<input type="email" name="EMAIL" class="subscribe__input" placeholder="Email Address" required>
+									<button type="submit" class="subs_btn">Subscribe</button>
+								</div>
+								
+								<div id="mce-responses">
+									<div class="response" id="mce-error-response" style="display:none"></div>
+									<div class="response" id="mce-success-response" style="display:none"></div>
+								</div>
+							</form>
+						</div>
+					</div><!--- END COL -->		
+				</div><!--- END ROW -->					
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END FOOTER -->

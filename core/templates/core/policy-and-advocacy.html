@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Policy and Advocacy{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Policy and Advocacy</h1>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<!-- START INTRODUCTION -->
+		<section class="case_content_top_area section-padding">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-6 col-sm-12 col-xs-12">
+					<div class="case_content_top">
+						<h2>Shaping a stronger future for bioinformatics in Bangladesh</h2>
+						<p>The Bangladesh Society for Bioinformatics works with researchers, universities, government bodies and industry partners to build an environment where bioinformatics can grow. We believe that good policy is the foundation for good science, and we speak up for the needs of our research community.</p>
+						<p>Through consultations, position papers and open dialogue, we bring the voices of students, scientists and practitioners to the people who make decisions about research, education and health in the country.</p>
+					</div>
+				  </div><!--- END COL -->
+				  <div class="col-lg-6 col-sm-12 col-xs-12">
+					<div class="case_content_top_img">
+						<img src="{% static 'img/home-office.png' %}" class="img-fluid" alt="Policy and advocacy" />
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END INTRODUCTION -->
+
+		<!-- START ADVOCACY DETAILS -->
+		<section class="case_content_area section-padding">
+			<div class="container">
+				<div class="section-title text-center">
+					<h2>Our advocacy priorities</h2>
+					<p>We focus on the areas where clear policy and steady support can make the biggest difference to science in Bangladesh.</p>
+				</div>
+				<div class="row">
+					<div class="col-lg-10 offset-lg-1 col-sm-12 col-xs-12">
+						<div class="row">
+						  <div class="col-lg-6 col-sm-12 col-xs-12">
+							<div class="case_content">
+								<h2>The Challenge</h2>
+								<p>Bioinformatics is growing quickly, but researchers still face limited funding, few training opportunities and unclear guidelines for sharing biological data. Many talented students leave the field or the country for lack of a clear career path.</p>
+							</div>
+						  </div><!--- END COL -->
+						  <div class="col-lg-6 col-sm-12 col-xs-12">
+							<div class="case_content">
+								<h2>Our Approach</h2>
+								<p>We bring together experts from different institutions to study these problems, prepare recommendations and share them with policymakers. We also support open discussion so that policies are shaped by evidence and by the people they affect.</p>
+								<p>Every recommendation we make is discussed with our members before it is presented.</p>
+							</div>
+						  </div><!--- END COL -->
+						</div>
+						<div class="row">
+						  <div class="col-lg-6 col-sm-12 col-xs-12">
+							<div class="case_content">
+								<h2>Research and Data</h2>
+								<p>We encourage national guidelines for responsible data sharing, biosafety and research ethics, and we support open access to research data wherever it is safe and appropriate.</p>
+							</div>
+						  </div><!--- END COL -->
+						  <div class="col-lg-6 col-sm-12 col-xs-12">
+							<div class="case_content">
+								<h2>Education and Careers</h2>
+								<p>We promote bioinformatics in university curricula, support training for young researchers and encourage jobs and fellowships that let skilled graduates build their careers at home.</p>
+							</div>
+						  </div><!--- END COL -->
+						</div>
+					</div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END ADVOCACY DETAILS -->
+
+		<!-- GET INVOLVED -->
+		<div class="hire_us_area section-padding">
+			<div class="container">
+				<div class="row">
+					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="row">
+							<div class="col-lg-4 col-sm-6 col-xs-12">
+								<div class="hire_img">
+									<img src="{% static 'img/icon/team-work.png' %}" class="img-fluid" alt="" />
+								</div>
+							</div><!-- END COL  -->
+							<div class="col-lg-8 col-sm-6 col-xs-12">
+								<div class="hire_content">
+									<h2>Help us speak for bioinformatics</h2>
+									<p>Join the society or get in touch to share your ideas, experiences and concerns. Your voice helps shape the recommendations we make.</p>
+									<a class="btn_one" href="{% url 'core:contact' %}">Contact us</a>
+								</div>
+							</div><!-- END COL  -->
+						</div><!-- END ROW -->
+					</div><!-- END COL  -->
+				</div><!-- END ROW -->
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END GET INVOLVED -->
+
+		<!-- START PARTNER LOGO -->
+		<div class="partner-logo section-padding">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_logo single_logo_bm">
+							<a href="#"><img src="{% static 'img/partner/1.png' %}" alt="" class="img-fluid"/></a>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/2.png' %}" alt="" class="img-fluid"/></a>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+						<div class="single_logo single_logo_bm">
+							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/4.png' %}" alt="" class="img-fluid"/></a>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/5.png' %}" alt="" class="img-fluid"/></a>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.6s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/6.png' %}" alt="" class="img-fluid"/></a>
+						</div>
+					</div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END PARTNER LOGO -->
+
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>{{ title }}</h1>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<!-- START MEMBERS -->
+		<section id="team" class="team_area section-padding">
+			<div class="container">
+				<div class="section-title text-center">
+					<h2>{{ title }}</h2>
+					<p>{{ description }}</p>
+				</div>
+				<div class="row text-center">
+					{% for m in members %}
+					<div class="col-lg-3 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="our-team">
+							<div class="single-team">
+								<a href="{{ m.get_absolute_url }}"><img src="{{ m.photo_url }}" class="img-fluid" alt="{{ m.display_name }}" /></a>
+								<h3><a href="{{ m.get_absolute_url }}">{{ m.display_name }}</a></h3>
+								<p>{{ m.designation }}{% if m.designation and m.institution %}, {% endif %}{{ m.institution }}</p>
+							</div>
+						</div><!--- END OUR TEAM -->
+					</div><!--- END COL -->
+					{% empty %}
+					<div class="col-lg-12 text-center">
+						<p>No members to show yet.</p>
+					</div>
+					{% endfor %}
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END MEMBERS -->
+
+		<!-- JOIN US -->
+		<div class="hire_us_area section-padding">
+			<div class="container">
+				<div class="row">
+					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="row">
+							<div class="col-lg-4 col-sm-6 col-xs-12">
+								<div class="hire_img">
+									<img src="{% static 'img/icon/search.png' %}" class="img-fluid" alt="" />
+								</div>
+							</div><!-- END COL  -->
+							<div class="col-lg-8 col-sm-6 col-xs-12">
+								<div class="hire_content">
+									<h2>Want to become a member?</h2>
+									<p>Get in touch with us to learn about membership and how to join the Bangladesh Society for Bioinformatics.</p>
+									<a class="btn_one" href="{% url 'core:contact' %}">Contact us</a>
+								</div>
+							</div><!-- END COL  -->
+						</div><!-- END ROW -->
+					</div><!-- END COL  -->
+				</div><!-- END ROW -->
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END JOIN US -->
+
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Activities Gallery{% endblock %}
+
+{% block content %}
+		
+		<!-- START SECTION TOP -->
+		<section class="section-top" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Activities Gallery</h1>		
+					</div>
+				  </div><!--- END COL -->				  
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+		
+		<!-- START PORTFOLIO -->
+		<section id="portfolio" class="portfolio_area section-padding">
+		   <div class="container-fluid">
+				<div class="section-title text-center">
+					<h2>Moments from Our Community</h2>
+					<p>Browse photos from our workshops, seminars, conferences, and outreach programs across Bangladesh.</p>
+				</div>	
+				<div class="col-lg-12 text-center">
+					<div class="portfolio_filter">
+						<ul>
+							<li class="active filter" data-filter="all">All</li>
+							<li class="filter" data-filter=".workshops">Workshops</li>
+							<li class="filter" data-filter=".seminars">Seminars</li>
+							<li class="filter" data-filter=".conferences">Conferences</li>
+							<li class="filter" data-filter=".outreach">Outreach</li>
+						</ul>
+					</div>
+				</div>					
+				<div class="portfolio-grid">									
+					<div class="row">									
+						<div class="col-lg-4 col-sm-6 col-xs-12 portfolio-item mix workshops">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/1.jpg' %}" class="img-fluid" alt="Workshop">
+								<a href="{% static 'img/portfolio/1.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->
+						<div class="col-lg-4 col-sm-6 col-xs-12 portfolio-item mix seminars">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/2.jpg' %}" class="img-fluid" alt="Seminar">
+								<a href="{% static 'img/portfolio/2.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->	
+						<div class="col-lg-4 col-sm-6 col-xs-12 portfolio-item mix conferences">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/3.jpg' %}" class="img-fluid" alt="Conference">
+								<a href="{% static 'img/portfolio/3.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->
+						<div class="col-lg-6 col-sm-6 col-xs-12 portfolio-item mix workshops outreach">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/4.jpg' %}" class="img-fluid" alt="Training and outreach">
+								<a href="{% static 'img/portfolio/4.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->		
+						<div class="col-lg-6 col-sm-6 col-xs-12 portfolio-item mix seminars conferences">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/5.jpg' %}" class="img-fluid" alt="Seminar and conference">
+								<a href="{% static 'img/portfolio/5.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->	
+						<div class="col-lg-4 col-sm-6 col-xs-12 portfolio-item mix workshops">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/1.jpg' %}" class="img-fluid" alt="Workshop">
+								<a href="{% static 'img/portfolio/1.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->
+						<div class="col-lg-4 col-sm-6 col-xs-12 portfolio-item mix outreach">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/2.jpg' %}" class="img-fluid" alt="Outreach">
+								<a href="{% static 'img/portfolio/2.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->	
+						<div class="col-lg-4 col-sm-6 col-xs-12 portfolio-item mix conferences">
+							<div class="single-gallery">
+								<img src="{% static 'img/portfolio/3.jpg' %}" class="img-fluid" alt="Conference">
+								<a href="{% static 'img/portfolio/3.jpg' %}" class="gallery_enlarge_icon"><i class="ti-eye"></i></a>
+								<h4><a href="{% url 'core:single_service' %}">View Details</a></h4>
+							</div>
+						</div><!-- End Col -->						
+					</div><!-- END ROW -->
+				</div>
+			</div><!-- END CONTAINER -->
+		</section>
+		<!-- END PORTFOLIO -->		
+
+		<!-- START PARTNER LOGO -->
+		<div class="partner-logo section-padding">
+			<div class="container">										
+				<div class="row text-center">
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_logo single_logo_bm">
+							<a href="#"><img src="{% static 'img/partner/1.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/2.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+						<div class="single_logo single_logo_bm">
+							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/4.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/5.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.6s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/6.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->	
+		</div>
+		<!-- END PARTNER LOGO -->
+		
+{% endblock %}

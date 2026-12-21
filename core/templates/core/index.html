@@ -1,0 +1,377 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+	
+		<!-- START HOME -->
+		<div id="kenburns_061" class="carousel slide ps_indicators_txt_icon ps_control_txt_icon data-bs-target kbrns_zoomInOut thumb_scroll_x swipe_x ps_easeOutQuart" data-ride="carousel" data-pause="hover" data-interval="10000" data-duration="2000">
+			<!-- Wrapper For Slides -->
+			<div class="carousel-inner" role="listbox">
+				<!-- First Slide -->
+				<div class="carousel-item active">
+					<!-- Slide Background -->
+					<img src="{% static 'img/bg/1.jpg' %}" alt="slider-image" />
+					<!-- Left Slide Text Layer -->
+					<div class="kenburns_061_slide" data-animation="animated fadeInRight">
+						<h2>Leading Bioinformatics Community</h2>
+						<h1>Bangladesh Society for Bioinformatics</h1>
+						<h3>Advancing Computational Biology in Bangladesh</h3>
+						<a href="#">learn more</a>
+					</div><!-- /Left Slide Text Layer -->
+				</div><!-- /item -->
+				<!-- End of Slide -->
+				<!-- Second Slide -->
+				<div class="carousel-item">
+					<!-- Slide Background -->
+					<img src="{% static 'img/bg/1.jpg' %}" alt="slider-image" />
+					<!-- Right Slide Text Layer -->
+					<div class="kenburns_061_slide kenburns_061_slide_right" data-animation="animated fadeInLeft">
+						<h2>Leading Bioinformatics Community</h2>
+						<h1>Bangladesh Society for Bioinformatics</h1>
+						<h3>Advancing Computational Biology in Bangladesh</h3>
+						<a href="#">learn more</a>
+					</div><!-- /Right Slide Text Layer -->
+				</div><!-- /item -->
+				<!-- End of Slide -->
+				<!-- Third Slide -->
+				<div class="carousel-item">
+					<!-- Slide Background -->
+					<img src="{% static 'img/bg/1.jpg' %}" alt="slider-image" />
+					<!-- Center Slide Text Layer -->
+					<div class="kenburns_061_slide kenburns_061_slide_center" data-animation="animated fadeInDown">
+						<h2>Leading Bioinformatics Community</h2>
+						<h1>Bangladesh Society for Bioinformatics</h1>
+						<h3>Advancing Computational Biology in Bangladesh</h3>
+						<a href="{% url 'core:about' %}">learn more</a>
+					</div><!-- /Center Slide Text Layer -->
+				</div><!-- /item -->
+				<!-- End of Slide -->
+			</div><!-- End of Wrapper For Slides -->
+			<button class="carousel-control-prev" type="button" data-bs-target="#kenburns_061" data-bs-slide="prev">
+				<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+				<span class="visually-hidden">Previous</span>
+			</button>
+			<button class="carousel-control-next" type="button" data-bs-target="#kenburns_061" data-bs-slide="next">
+				<span class="carousel-control-next-icon" aria-hidden="true"></span>
+				<span class="visually-hidden">Next</span>
+			</button>		
+		</div>
+		<!-- END  HOME -->	
+
+		<!-- FEATURES -->
+		<section class="feature_area">
+			<div class="container">	
+				<div class="row feature_bg">
+					<div class="section-title text-center">		
+						<h2>What We Do</h2>
+						<p>The Bangladesh Society for Bioinformatics brings together students, researchers, and professionals to advance computational biology and genomics research across the country.</p>
+					</div>					
+					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_feature">
+							<img src="{% static 'img/icon/team-work.png' %}" alt="icon" />
+							<h4>Research Collaboration</h4>
+							<p>We connect scientists across universities and institutes to work together on genomics, proteomics, and computational biology projects.</p>
+						</div>
+					</div><!-- END COL -->				
+					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_feature">
+							<img src="{% static 'img/icon/training.png' %}" alt="icon" />
+							<h4>Training & Workshops</h4>
+							<p>Hands-on workshops on sequence analysis, data science, and programming for biologists at every level, from beginners to advanced users.</p>
+						</div>
+					</div><!-- END COL -->				
+					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="single_feature">
+							<img src="{% static 'img/icon/web.png' %}" alt="icon" />
+							<h4>Open-Source Tools & Data</h4>
+							<p>We promote open science by sharing bioinformatics tools, pipelines, and datasets relevant to Bangladesh's research community.</p>
+						</div>
+					</div><!-- END COL -->				
+					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+						<div class="single_feature">
+							<img src="{% static 'img/icon/insurance.png' %}" alt="icon" />
+							<h4>Policy & Advocacy</h4>
+							<p>We advocate for national investment in genomics, biotechnology infrastructure, and bioinformatics education and research funding.</p>
+						</div>
+					</div><!-- END COL -->				
+					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
+						<div class="single_feature">
+							<img src="{% static 'img/icon/mentorship.png' %}" alt="icon" />
+							<h4>Mentorship & Careers</h4>
+							<p>Guidance for young researchers through mentorship programs, career talks, and connections to academic and industry opportunities.</p>
+						</div>
+					</div><!-- END COL -->		
+					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
+						<div class="single_feature">
+							<img src="{% static 'img/icon/conference.png' %}" alt="icon" />
+							<h4>Conferences & Seminars</h4>
+							<p>We organize seminars, symposiums, and annual conferences where members present findings and learn from national and international experts.</p>
+						</div>
+					</div><!-- END COL -->				
+				</div><!-- END ROW -->				
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END FEATURES -->
+
+		<!-- HIRE US -->
+		<div class="hire_us_area section-padding">
+			<div class="container">			
+				<div class="row">					
+					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="row">
+							<div class="col-lg-4 col-sm-6 col-xs-12">
+								<div class="hire_img">
+									<img src="{% static 'img/icon/search.png' %}" class="img-fluid" alt="" />
+								</div>
+							</div><!-- END COL  -->	
+							<div class="col-lg-8 col-sm-6 col-xs-12">
+								<div class="hire_content">
+									<h2>Want to join our community?</h2>
+									<p>Become a member to attend workshops, collaborate on research, and connect with bioinformaticians across Bangladesh and beyond.</p>
+									<a class="btn_one" href="{% url 'core:signup' %}">Become a Member</a>
+								</div>
+							</div><!-- END COL  -->		
+						</div><!-- END ROW -->	
+					</div><!-- END COL  -->					
+				</div><!-- END ROW -->				
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END HIRE US -->
+
+
+		<!-- BLOG -->
+		{% if latest_news %}
+		<section class="blog_area section-padding">
+			<div class="container">
+				<div class="section-title text-center">
+					<h2>Latest News</h2>
+					<p>Stay up to date with the latest developments in biotechnology and bioinformatics, from Bangladesh and around the world.</p>
+				</div>
+				<div class="row text-center">
+					{% for post in latest_news %}
+					<div class="col-lg-4 col-sm-4 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						{% include 'core/_news_card.html' %}
+					</div><!-- END COL -->
+					{% endfor %}
+				</div><!-- END ROW -->
+				<div class="row">
+					<div class="col-lg-12 text-center">
+						<a class="btn_one" href="{% url 'core:news' %}">View All News</a>
+					</div>
+				</div>
+			</div><!--- END CONTAINER -->
+		</section>
+		{% endif %}
+		<!-- END BLOG -->
+
+		<!-- START PORTFOLIO PROJECT 
+		<section class="portfolio_project_area section-padding">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<img src="{% static 'img/portfolio/1.jpg' %}" class="img-fluid" alt="portfolio" />
+						<h1>Latest Event</h1>
+						<h2>6th International Young Biotechnologist Congress 2026</h2>
+						<p>Organized by the Network of Young Biotechnologists of Bangladesh (NYBB) and the Department of Genetic Engineering and Biotechnology, University of Dhaka, this congress focuses on Omics and AI in Biotechnology. Topics include whole genome sequencing, metagenomics, transcriptomics, single-cell RNA, proteomics, and machine learning in genomics.</p>
+						<a class="btn_one" href="single_project.html">View Event</a>
+					</div>
+				  </div>	  
+				</div>
+			</div>- END CONTAINER --
+		</section>
+	- END PORTFOLIO PROJECT -->
+		
+		<!-- START COUNTER --
+		<section data-stellar-background-ratio="0.3" class="counter_feature section-padding">
+			<div class="container">
+				<div class="row text-center">
+					<div class="col-lg-3 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single-project">
+							<img src="{% static 'img/icon/counter-1.png' %}" alt="icon" />
+							<h2 class="counter-num">32652</h2>
+							<h4>Happy Customers</h4>
+						</div>							
+					</div>
+					<div class="col-lg-3 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="single-project">
+							<img src="{% static 'img/icon/counter-2.png' %}" alt="icon" />
+							<h2 class="counter-num">21821</h2>
+							<h4>Project Done</h4>
+						</div>
+					</div>
+					<div class="col-lg-3 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+						<div class="single-project">
+							<img src="{% static 'img/icon/counter-3.png' %}" alt="icon" />
+							<h2 class="counter-num">5660</h2>
+							<h4>In Business</h4>
+						</div>
+					</div>
+					<div class="col-lg-3 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
+						<div class="single-project single-project-mrnone">
+							<img src="{% static 'img/icon/counter-4.png' %}" alt="icon" />
+							<h2 class="counter-num">11859</h2>
+							<h4>Support Cases</h4>
+						</div>					
+					</div>
+				</div>		
+			</div>	
+		</section>
+		 END COUNTER-->	
+		
+		<!-- START WHY CHOOSE US -->
+		<section class="why_choose_area section-padding">
+			<div class="container">
+				<div class="row">
+					<div class="col-lg-6 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_why_choose">
+							<h2>A Note from <br /> the Convener</h2>
+							<p>Welcome to the Bangladesh Society for Bioinformatics. Biology today is driven by data, and Bangladesh has the talent and curiosity to be part of that shift. Our society was formed to bring students, researchers, and professionals together so that no one has to work in isolation. We believe that open collaboration, shared tools, and hands-on training can make computational biology and genomics accessible to everyone in the country. Whether you are just starting out or have years of experience, there is a place for you here. I invite you to join us, learn with us, and help build a stronger bioinformatics community for Bangladesh.<br /><br /><strong>[Convener's Name]</strong><br />Convener, Bangladesh Society for Bioinformatics</p>
+							<a class="btn_one" href="about.html">Learn More</a>
+						</div>							
+					</div><!--- END COL -->	
+					<div class="col-lg-6 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_why_choose_img">
+							<img src="{% static 'img/convener.png' %}" class="img-fluid" alt="about-image" />
+						</div>							
+					</div><!--- END COL -->	
+				</div><!--- END ROW -->			
+			</div><!--- END CONTAINER -->		
+		</section>
+		<!-- END WHY CHOOSE US-->
+	
+		
+		<!-- TESTIMONIALS -->
+		<div class="testimonial_area section-padding">
+			<div class="container">
+				<div class="section-title text-center">
+					<h2>What Our Members Say</h2>
+					<p>Hear from students and researchers who have learned, collaborated, and grown with our society.</p>
+				</div>				
+				<div class="row">					
+					<div class="col-lg-10 offset-lg-1 col-sm-12 col-xs-12">
+						<div class="row">
+							<div class="col-lg-6 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+								<div class="single_testimonial">
+									<div class="testimonial_img">
+										<img src="{% static 'img/testimonial/1.png' %}" alt="testimonial-image" />
+									</div>
+									<p>[Member's quote, e.g. about a workshop or the mentorship they received]</p>
+									<h4>[Member Name]</h4>
+									<h5>[Position, Institution]</h5>
+								</div>
+							</div><!-- END COL  -->		
+							<div class="col-lg-6 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+								<div class="single_testimonial">
+									<div class="testimonial_img">
+										<img src="{% static 'img/testimonial/1.png' %}" alt="testimonial-image" />
+									</div>
+									<p>[Member's quote, e.g. about a research collaboration or conference]</p>
+									<h4>[Member Name]</h4>
+									<h5>[Position, Institution]</h5>
+								</div>
+							</div><!-- END COL  -->		
+							<div class="col-lg-6 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+								<div class="single_testimonial">
+									<div class="testimonial_img">
+										<img src="{% static 'img/testimonial/1.png' %}" alt="testimonial-image" />
+									</div>
+									<p>[Member's quote, e.g. about learning to code or analyse data]</p>
+									<h4>[Member Name]</h4>
+									<h5>[Position, Institution]</h5>
+								</div>
+							</div><!-- END COL  -->		
+							<div class="col-lg-6 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
+								<div class="single_testimonial">
+									<div class="testimonial_img">
+										<img src="{% static 'img/testimonial/1.png' %}" alt="testimonial-image" />
+									</div>
+									<p>[Member's quote, e.g. about the community or career guidance]</p>
+									<h4>[Member Name]</h4>
+									<h5>[Position, Institution]</h5>
+								</div>
+							</div><!-- END COL  -->								
+						</div>
+					</div>
+				</div><!-- END ROW -->				
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END TESTIMONIALS -->
+		
+		
+		<!-- CONTACT -->
+		<div id="contact" class="contact_area section-padding">
+			<div class="container">
+				<div class="section-title text-center">
+					<h2 class="section-title-white">Say Hello, Let’s Start Something new</h2>
+					<p class="section-title-white">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.</p>
+				</div>				
+				<div class="row">					
+					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 text-center wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="contact">
+							<form id="contact-form" method="post" enctype="multipart/form-data">
+								<div class="row">
+									<div class="form-group col-md-6">
+										<input type="text" name="name" class="form-control" placeholder="Name" required="required">
+									</div>
+									<div class="form-group col-md-6">
+										<input type="email" name="email" class="form-control" placeholder="Email" required="required">
+									</div>
+									<div class="form-group col-md-12">
+										<input type="text" name="subject" class="form-control" placeholder="Subject" required="required">
+									</div>
+									<div class="form-group col-md-12">
+										<textarea rows="6" name="message" class="form-control" placeholder="Type your message that on your mind..." required="required"></textarea>
+									</div>
+									<div class="col-md-12 text-center">
+										<button type="submit" value="Send message" name="submit" id="submitButton" class="contact_btn" title="Submit Your Message!">Send Message</button>
+									</div>
+								</div>
+							</form>
+						</div>
+					</div><!-- END COL  -->					
+				</div><!-- END ROW -->				
+			</div><!--- END CONTAINER -->
+		</div>
+		<!-- END CONTACT -->		
+
+		<!-- START PARTNER LOGO -->
+		<div class="partner-logo section-padding">
+			<div class="container">										
+				<div class="row text-center">
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="single_logo single_logo_bm">
+							<a href="#"><img src="{% static 'img/partner/1.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+						<div class="single_logo single_logo_bm">
+							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/4.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/5.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.6s" data-wow-offset="0">
+						<div class="single_logo">
+							<a href="#"><img src="{% static 'img/partner/6.png' %}" alt="" class="img-fluid"/></a>
+						</div>						
+					</div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->	
+		</div>
+		<!-- END PARTNER LOGO -->
+		
+{% endblock %}

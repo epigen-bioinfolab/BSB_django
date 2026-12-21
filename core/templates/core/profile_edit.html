@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit profile | BSB{% endblock %}
+
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top pf-hero" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Edit profile</h1>
+						<p>Update how you appear on the BSB members pages.</p>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<div class="pf-page">
+			<div class="pf">
+
+				{% if saved %}
+				<div class="pf-alert ok" role="status">Your profile was saved. <a href="{{ profile.get_absolute_url }}">View your profile</a></div>
+				{% endif %}
+				{% if errors %}
+				<div class="pf-alert bad" role="alert">Please fix the errors marked below. Nothing was saved yet.</div>
+				{% endif %}
+
+				<form method="post" enctype="multipart/form-data" id="profile-form">
+					{% csrf_token %}
+
+					<div class="pf-card">
+						<h3>Basic information</h3>
+						{% for e in form.non_field_errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+						<p class="pf-help" style="margin:-4px 0 18px;">Your public address is <code>{{ request.scheme }}://{{ request.get_host }}{{ profile.get_absolute_url }}</code>. It always matches your username. <a href="{% url 'core:settings' %}">Change username</a></p>
+						<div class="pf-grid">
+							{% for field in form %}
+							<div{% if field.widget_type == 'textarea' or field.name == 'photo' or field.widget_type == 'checkbox' %} class="pf-span"{% endif %}>
+								{% if field.widget_type == 'checkbox' %}
+								<label class="pf-check">{{ field }} {{ field.label }}</label>
+								{% else %}
+								<label class="pf-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+								{% if field.name == 'photo' %}<div class="pf-file"><img src="{{ profile.photo_url }}" class="pf-thumb" alt=""><div class="pf-file-ctl">{{ field }}</div></div>{% else %}{{ field }}{% endif %}
+								{% endif %}
+								{% if field.help_text %}<div class="pf-help">{{ field.help_text }}</div>{% endif %}
+								{% for e in field.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+							</div>
+							{% endfor %}
+						</div>
+					</div>
+
+					{% for title, formset in formsets %}
+						{% include 'core/_formset.html' %}
+					{% endfor %}
+
+					<div class="pf-savebar">
+						<button type="submit" class="pf-btn">Save profile</button>
+						<a href="{{ profile.get_absolute_url }}">Cancel</a>
+					</div>
+				</form>
+
+			</div>
+		</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+	/* "+ Add another": copy the empty row template and bump TOTAL_FORMS */
+	document.querySelectorAll('.pf-formset').forEach(function (box) {
+		var prefix = box.dataset.prefix;
+		var total = box.querySelector('#id_' + prefix + '-TOTAL_FORMS');
+		var rows = box.querySelector('.pf-rows');
+		var tpl = box.querySelector('template.pf-empty');
+
+		box.querySelector('.pf-add').addEventListener('click', function () {
+			var n = parseInt(total.value, 10);
+			var holder = document.createElement('div');
+			holder.innerHTML = tpl.innerHTML.replace(/__prefix__/g, n);
+			rows.appendChild(holder.firstElementChild);
+			total.value = n + 1;
+		});
+
+		box.addEventListener('click', function (e) {
+			var btn = e.target.closest('.pf-remove');
+			if (!btn) return;
+			var row = btn.closest('.pf-row');       /* blank rows are ignored by the server */
+			row.querySelectorAll('input[type=text],input[type=url],input[type=number],textarea').forEach(function (i) { i.value = ''; });
+			row.style.display = 'none';
+		});
+
+		box.addEventListener('change', function (e) {
+			if (e.target.matches('input[type=checkbox][name$="-DELETE"]')) {
+				e.target.closest('.pf-row').classList.toggle('is-removed', e.target.checked);
+			}
+		});
+	});
+
+	/* stop double clicks on Save from submitting twice */
+	var form = document.getElementById('profile-form');
+	var save = form.querySelector('button[type=submit]');
+	form.addEventListener('submit', function () { save.disabled = true; save.textContent = 'Saving...'; });
+	window.addEventListener('pageshow', function () { save.disabled = false; save.textContent = 'Save profile'; });
+})();
+</script>
+{% endblock %}

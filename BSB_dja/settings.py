@@ -25,7 +25,7 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-key")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-ALLOWED_HOSTS = ["bab-bd.org", "www.bab-bd.org", "66.29.151.198"]
+ALLOWED_HOSTS = ["bsb-bd.org", "www.bsb-bd.org", "104.207.70.45"]
 
 
 # Application definition

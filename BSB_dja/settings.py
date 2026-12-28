@@ -93,6 +93,6 @@ LOGOUT_REDIRECT_URL = 'core:home'
 
 # Uncomment these ONLY after https://104.207.70.45 works (padlock shows),
 # then push, git pull on the server, and restart: sudo systemctl restart bsb
-# SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-# SESSION_COOKIE_SECURE = True
-# CSRF_COOKIE_SECURE = True
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True

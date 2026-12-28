@@ -32,14 +32,19 @@
 					<li {% if u == 'home' %}class="active"{% endif %}>
 					  <a href="{% url 'core:home' %}" class="nav-link">Home</a>
 					</li>
-					<li {% if u == 'about' %}class="active"{% endif %}><a class="nav-link" href="{% url 'core:about' %}">About</a></li>
-					<li class="has-children {% if u == 'members' %}active{% endif %}">
-					  <a href="{% url 'core:members' 'general' %}" class="nav-link">Members</a>
+					<li class="has-children {% if u == 'about' or u == 'constitution' %}active{% endif %}">
+					  <a href="{% url 'core:about' %}" class="nav-link">About</a>
 					  <ul class="dropdown">
-						<li><a href="{% url 'core:members' 'life' %}" class="nav-link">Life Member</a></li>
-						<li><a href="{% url 'core:members' 'honorary' %}" class="nav-link">Honorary Member</a></li>
-						<li><a href="{% url 'core:members' 'general' %}" class="nav-link">General Member</a></li>
-						<li><a href="{% url 'core:members' 'foreign' %}" class="nav-link">Foreign Member</a></li>
+						<li><a href="{% url 'core:about' %}" class="nav-link">About Us</a></li>
+						<li><a href="{% url 'core:constitution' %}" class="nav-link">Constitution</a></li>
+					  </ul>
+					</li>
+					<li class="has-children {% if u == 'members' %}active{% endif %}">
+					  <a href="{% url 'core:members' 'general-member' %}" class="nav-link">Members</a>
+					  <ul class="dropdown">
+						<li><a href="{% url 'core:members' 'life-member' %}" class="nav-link">Life Member</a></li>
+						<li><a href="{% url 'core:members' 'founding-member' %}" class="nav-link">Founding Member</a></li>
+						<li><a href="{% url 'core:members' 'general-member' %}" class="nav-link">General Member</a></li>
 					  </ul>
 					</li>
 					<li class="has-children {% if u == 'activities' or u == 'service' or u == 'single_service' or u == 'policy_and_advocacy' %}active{% endif %}">

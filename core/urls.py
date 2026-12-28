@@ -14,6 +14,7 @@ def page(route, template, name):
 urlpatterns = [
     path('', views.home, name='home'),
     page('about/', 'about', 'about'),
+    page('constitution/', 'constitution', 'constitution'),
     page('activities/', 'activities', 'activities'),
     page('service/', 'service', 'service'),
     page('service/detail/', 'single_service', 'single_service'),

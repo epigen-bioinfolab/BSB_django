@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Constitution - Bangladesh Society for Bioinformatics{% endblock %}
+
+{% block extra_css %}
+<style>
+	.const-wrap { max-width: 900px; margin: 0 auto; }
+	.const-intro { color: #555; margin-bottom: 30px; }
+	.const-toc { background: #f9fcff; border-left: 4px solid #0e5ca6; border-radius: 4px; padding: 22px 28px; margin-bottom: 45px; }
+	.const-toc h3 { font-family: 'Oswald', sans-serif; font-size: 22px; color: #1b2032; margin: 0 0 12px; }
+	.const-toc ul { list-style: none; margin: 0; padding: 0; }
+	.const-toc li { padding: 4px 0; }
+	.const-toc a { color: #0e5ca6; }
+	.const-toc a:hover { color: #ffaa17; }
+	.const-article { margin-bottom: 40px; scroll-margin-top: 110px; }
+	.const-article h3 { font-family: 'Oswald', sans-serif; font-size: 26px; color: #0e5ca6; border-bottom: 2px solid #ffaa17; padding-bottom: 8px; margin: 0 0 18px; }
+	.const-sub { font-size: 17px; font-weight: 600; color: #1b2032; margin: 24px 0 12px; }
+	.const-item { display: flex; gap: 12px; margin-bottom: 10px; line-height: 1.7; }
+	.const-item .const-n { flex: 0 0 30px; font-weight: 600; color: #0e5ca6; }
+	.const-alpha { margin-left: 32px; }
+	.const-table { margin: 6px 0 14px 42px; border-collapse: collapse; }
+	.const-table td { padding: 5px 24px 5px 0; }
+	.const-table tr:last-child td { border-top: 1px solid #ddd; font-weight: 600; }
+	.const-article p { line-height: 1.7; }
+	@media (max-width: 575px) {
+		.const-table { margin-left: 0; }
+		.const-alpha { margin-left: 16px; }
+	}
+</style>
+{% endblock %}
+
+{% block content %}
+
+		<!-- START SECTION TOP -->
+		<section class="section-top" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Constitution</h1>
+					</div>
+				  </div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END SECTION TOP -->
+
+		<!-- START CONSTITUTION -->
+		<section class="section-padding">
+			<div class="container">
+				<div class="row">
+					<div class="col-12">
+						<div class="const-wrap">
+							<p class="const-intro">The Constitution of the Bangladesh Society for Bioinformatics, as adopted by the Society.</p>
+
+							<div class="const-toc">
+								<h3>Contents</h3>
+								<ul>
+								<li><a href="#article-i">Article I. Name and set-up</a></li>
+								<li><a href="#article-ii">Article II. Aims and objects</a></li>
+								<li><a href="#article-iii">Article III. Headquarters</a></li>
+								<li><a href="#article-iv">Article IV. Members : Their rights and privileges</a></li>
+								<li><a href="#article-v">Article V. Office-bearers and meetings of The Society</a></li>
+								<li><a href="#article-vi">Article VI. Terms and power of the Executive Council (E.C.)</a></li>
+								<li><a href="#article-vii">Article VII. Terms and powers of the office-bearers</a></li>
+								<li><a href="#article-viii">Article VIII. The Budget</a></li>
+								<li><a href="#article-ix">Article IX. Election of the office-bearers</a></li>
+								<li><a href="#article-x">Article X. Amendments of the Constitution</a></li>
+								</ul>
+							</div>
+
+						<div class="const-article" id="article-i">
+							<h3>Article I. Name and set-up</h3>
+							<div class="const-item"><span class="const-n">1.</span><span>The name of the Society shall be BANGLADESH SOCIETY FOR BIOINFORMATICS, henceforth called "The Society".</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>The Society shall strictly be a non-political organisation.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>The Society shall consist of Full Members, Associate Members, Student Members, Life Members, Honorary Members and Patrons.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>The business of The Society shall be run by the General Body of the Society through an Executive Council.</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span>The Official year of The Society shall be from 1st January to 31st December.</span></div>
+						</div>
+
+						<div class="const-article" id="article-ii">
+							<h3>Article II. Aims and objects</h3>
+							<div class="const-item"><span class="const-n">1.</span><span>To stimulate interest and promote research and education in bioinformatics and related fields.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>To foster fellowship and collaboration among the bioinformatics scientists and computational biologists, and the scientists of related fields of Bangladesh and those of other countries and to share the benefits of research and other experiences obtained thereby.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>To promote and safeguard the professional interests of bioinformatics scientists.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>To organise conferences, seminars, symposia and academic-cum-cultural get-togethers, and publish magazine, journals for the promotion of the cause of education and research in bioinformatics and other related fields.</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span>To secure, administer and raise funds, grants, and endowments for the realisation of the aims of The Society.</span></div>
+							<div class="const-item"><span class="const-n">6.</span><span>To award medals, prizes etc. to persons making outstanding contribution to the science of bioinformatics or related fields.</span></div>
+							<div class="const-item"><span class="const-n">7.</span><span>To award stipends, scholarships and/or research grants to students of outstanding academic caliber.</span></div>
+							<div class="const-item"><span class="const-n">8.</span><span>To undertake such other activities as are deemed conducive to the above mentioned objectives.</span></div>
+						</div>
+
+						<div class="const-article" id="article-iii">
+							<h3>Article III. Headquarters</h3>
+							<p>The Headquarters of The Society shall be at Dhaka. The official address of The Society shall be The Department of Biochemistry and Molecular Biology, University of Dhaka, Dhaka 1000, Bangladesh.</p>
+						</div>
+
+						<div class="const-article" id="article-iv">
+							<h3>Article IV. Members : Their rights and privileges</h3>
+							<h4 class="const-sub">A. The Society shall have the following categories of members:</h4>
+							<div class="const-item"><span class="const-n">1.</span><span><strong>Full Member:</strong> Any person possessing a degree from any recognised University and having an active interest in bioinformatics shall be eligible to become a Full Member of The Society.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span><strong>Associate Member:</strong> Persons interested in the promotion of the objectives of The Society are eligible to become Associate Members of The Society.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span><strong>Student Member:</strong> Students studying bioinformatics and other related fields are eligible to become Student Members.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span><strong>Life Member:</strong> Any person who is eligible to become a Full Member may become a Life Member by paying at a time an amount of Tk.5,000.00 (Taka five thousand only).</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span><strong>Honorary Member:</strong> Persons of international reputation making significant contribution to the cause of education and research in bioinformatics or in fields related to it may be admitted as Honorary Members, on the recommendation of an office-bearer of the Executive Council of The Society.</span></div>
+							<div class="const-item"><span class="const-n">6.</span><span><strong>Patrons:</strong> The Executive Council may offer patronship to distinguished persons whose association may contribute to the promotion of the objectives of The Society.</span></div>
+							<h4 class="const-sub">B. Procedure for becoming members:</h4>
+							<p>Any person willing to become a member of The Society shall have to apply in a prescribed application form obtainable from the General Secretary and be proposed by one Full Member and seconded by another. The application is to be submitted to the General Secretary for consideration of the Executive Council. Once approved, the person shall pay admission and membership dues to be deemed a member of The Society.</p>
+							<h4 class="const-sub">C. Rights and privileges of the members:</h4>
+							<div class="const-item"><span class="const-n">1.</span><span>All members shall be entitled to attend the general meetings of The Society and present papers and participate in discussions and deliberations.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>Full Members and Life Members shall enjoy all the privileges of The Society.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>The Associate Members, Student Members, Honorary Members, and the Patrons shall have all the privileges of The Society except the right of holding office and that of voting.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>All members shall abide by the rules, regulations and bye-laws of The Society.</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span>Any member may resign from membership of The Society by intimating the General Secretary in writing. Such members and also the defaulting members shall be eligible for readmission.</span></div>
+							<div class="const-item"><span class="const-n">6.</span><span>Any member who has not cleared his dues to The Society will not be eligible to vote at the Annual General Meeting of The Society until all dues are cleared up.</span></div>
+							<h4 class="const-sub">D. Fees and subscriptions:</h4>
+							<div class="const-item"><span class="const-n">1.</span><span>Admission fee for all categories of members except the Honorary Member and Patrons will be Tk.200.00 (Taka two hundred) only.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>Annual subscriptions are as follows</span></div>
+							<div class="const-item const-alpha"><span class="const-n">(a)</span><span>Full Member: Tk. 500.00 (Taka five hundred only)</span></div>
+							<div class="const-item const-alpha"><span class="const-n">(b)</span><span>Associate Member Tk. 300.00 (Taka three hundred fifty only)</span></div>
+							<div class="const-item const-alpha"><span class="const-n">(c)</span><span>Student Member Tk. 200.00 (Taka two hundred only)</span></div>
+						</div>
+
+						<div class="const-article" id="article-v">
+							<h3>Article V. Office-bearers and meetings of The Society</h3>
+							<div class="const-item"><span class="const-n">1.</span><span>All affairs of The Society shall be administered by a committee known as the Executive Council (E.C.) constituting the following office-bearers:</span></div>
+							<table class="const-table">
+								<tr><td>President</td><td>1(one)</td></tr>
+								<tr><td>Vice-President</td><td>2(two)</td></tr>
+								<tr><td>General Secretary</td><td>1(one)</td></tr>
+								<tr><td>Joint-Secretary</td><td>2(two)</td></tr>
+								<tr><td>Treasurer</td><td>1(one)</td></tr>
+								<tr><td>Member</td><td>8 (eight)</td></tr>
+								<tr><td>Total</td><td>15 (fifteen)</td></tr>
+							</table>
+							<div class="const-item"><span class="const-n">2.</span><span>Five members shall make the quorum of a meeting of the Executive Council and one-fourth members of the total number of enrolled members shall form the quorum of a meeting of the General Body. A quorum will be necessary to conduct any business of The Society. If in a meeting business could not be conducted because of lack of quorum, the meeting shall be adjourned, and the General Secretary or the President shall convene another meeting giving due notice for the conduct of the same unfinished business. No quorum shall then be required for the conduct of the unfinished business at this reconvened meeting.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>Notice of a meeting shall ordinarily be issued to the members by the General Secretary at least two weeks before the date of the meeting. Extra-ordinary meetings may be called at shorter notice as required by emergency situations.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>The Executive Council will ordinarily hold business meetings at least once in three months at a place and time notified by the General Secretary in consultation with the President.</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span>A requisition meeting of the General Body may be convened by the President, if one-sixth of the members demand in writing such a meeting.</span></div>
+							<div class="const-item"><span class="const-n">6.</span><span>There will be an Annual General Meeting in December each year where the annual report of the activities of The Society and the programs and budget of the next year will be approved.</span></div>
+						</div>
+
+						<div class="const-article" id="article-vi">
+							<h3>Article VI. Terms and power of the Executive Council (E.C.)</h3>
+							<div class="const-item"><span class="const-n">1.</span><span>The management of The Society shall be vested on the Executive Council.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>The Executive Council shall perform such functions as it deems necessary to promote the aims and objectives of The Society.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>The Executive Council shall be elected by members present at the Annual General Meeting of The Society. Nominations for office-bearers shall be proposed by one Full Member or a Life Member and seconded by another.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>The Executive Council shall hold office for two calendar years and arrange election by the 31st December of the second year. The Executive Council will, however, continue to hold office until the new Executive Council formally takes over.</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span>If any member/office-bearer of the Executive Council of The Society fails to attend three consecutive meetings of the Executive Council of The Society, his/her membership in the Executive Council shall automatically cease unless he/she is temporarily residing outside Bangladesh and has notified the General Secretary in writing of his/her intention to do so. Such period of temporary residence outside Bangladesh shall not exceed six months, in which case, his/her post may be declared vacant by the Executive Council.</span></div>
+							<div class="const-item"><span class="const-n">6.</span><span>The Executive Council shall fill any vacancy in the Executive Council by co-opting a member to the vacant post unless otherwise specified in this constitution. Such co-opted members shall hold office for the remainder of the term of the Executive Council.</span></div>
+						</div>
+
+						<div class="const-article" id="article-vii">
+							<h3>Article VII. Terms and powers of the office-bearers</h3>
+							<h4 class="const-sub">A. The President</h4>
+							<div class="const-item"><span class="const-n">1.</span><span>The President shall assume office within one month of the date of election.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>The President shall have the power to convene meetings of the Executive Council as well as that of the General Body and shall preside over such meetings.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>In absence of the President, one of the Vice-Presidents shall preside over meetings of The Society, by voting if necessary. If the President and both the Vice-Presidents are absent, a member of the Executive Council shall be voted to the chair.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>If the office of the President falls vacant due to resignation or any other reason, then one of the Vice-Presidents shall be elected by the Executive Council to act as the President until the next election.</span></div>
+							<div class="const-item"><span class="const-n">5.</span><span>A member may serve as the President of The Society for a period not exceeding two consecutive terms unless at least one term has elapsed since the last time the member served as President of The Society.</span></div>
+							<h4 class="const-sub">B. The Vice-President</h4>
+							<p>The Vice-Presidents will assist the President in the performance of his duty and carry-out such other functions as may be assigned to them by the Executive Council.</p>
+							<h4 class="const-sub">C. The General Secretary</h4>
+							<div class="const-item"><span class="const-n">1.</span><span>The General Secretary , being the chief executive officer of The Society, shall be responsible to the Executive Council for all his actions and shall work in consultation with the President. He/she shall convene the meetings of the Executive Council as well as those of the General Body, and keep records of the proceedings. He/she shall administer the affairs of The Society and perform such other duties as may be assigned to him/her by the President.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>The General Secretary shall have the right to keep with him/her a certain amount of money (to be fixed by the Executive Council) to meet the day-to-day expenses in the business of The Society.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>In the event of the post of the General Secretary falling vacant for any reason, the Executive Council shall elect one of the Joint-Secretaries to act as the General Secretary for the rest of the term.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>A member may serve as the General Secretary of The Society for a period not exceeding two consecutive terms unless at least one term has elapsed since the last time the member served as General Secretary of The Society.</span></div>
+							<h4 class="const-sub">D. The Joint Secretaries</h4>
+							<div class="const-item"><span class="const-n">1.</span><span>The Joint Secretaries shall assist the General Secretary in discharging his/her duties and do such other functions as may be assigned by the General Secretary.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>If a post of Joint-Secretary falls vacant for any reason, the Executive Council shall elect one of the members of the Executive Council to act as a Joint-Secretary for the remainder of the term.</span></div>
+							<h4 class="const-sub">E. The Treasurer</h4>
+							<div class="const-item"><span class="const-n">1.</span><span>The Treasurer shall maintain proper books and reports of accounts with respect to all sums of money received and spent by The Society and will be assisted by the General Secretary in this matter.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>All sums received by The Society including subscription shall be regularly deposited in an account with a scheduled bank.</span></div>
+							<div class="const-item"><span class="const-n">3.</span><span>The Society shall maintain account(s) with a Scheduled Bank in Bangladesh. The President, the General Secretary and the Treasurer shall be signatories for every such account. These account(s) will however be operated under the joint signatures of the Treasurer and either the President or the General Secretary. The Treasurer, and the General Secretary and the President shall be jointly responsible for making all payments as approved in the budget or authorized by the Executive Council.</span></div>
+							<div class="const-item"><span class="const-n">4.</span><span>In the event of the post of the Treasurer falling vacant for any reason, the Executive Council will appoint a substitute from amongst the members of the Executive Council who will perform the duties of the Treasurer until the next election.</span></div>
+						</div>
+
+						<div class="const-article" id="article-viii">
+							<h3>Article VIII. The Budget</h3>
+							<div class="const-item"><span class="const-n">1.</span><span>The annual budget of The Society shall be formulated by the Executive Council and be placed before the General Body by the Treasurer for approval.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>The General Secretary and the Treasurer shall jointly prepare the balance sheet of the funds of The Society at the close of a year and submit it to the General Body along with the auditor's report. The accounts shall be audited by one auditor who shall be appointed by the Executive Council.</span></div>
+						</div>
+
+						<div class="const-article" id="article-ix">
+							<h3>Article IX. Election of the office-bearers</h3>
+							<p>The Executive Council shall arrange the elections of The Society and appoint an Election Commissioner for the purpose and frame the rules and regulations for holding such elections. The notice of the election must be served by the General Secretary at least one month before the date of the election.</p>
+						</div>
+
+						<div class="const-article" id="article-x">
+							<h3>Article X. Amendments of the Constitution</h3>
+							<div class="const-item"><span class="const-n">1.</span><span>The Constitution of The Bangladesh Society for Bioinformatics may be amended, modified, or altered by a resolution of the General Body after being approved by not less than two-thirds of the members present in the meeting.</span></div>
+							<div class="const-item"><span class="const-n">2.</span><span>The proposal(s) for amendments, modifications, or alterations in the Constitution and the reasons thereof, shall have to be sent in writing to the General Secretary of The Society at least two months before the Annual General Meeting and will be circulated by the General Secretary amongst all members of The Society at least one month before.</span></div>
+						</div>
+
+						</div><!--- END WRAP -->
+					</div><!--- END COL -->
+				</div><!--- END ROW -->
+			</div><!--- END CONTAINER -->
+		</section>
+		<!-- END CONSTITUTION -->
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Application received | BSB{% endblock %}
+
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+
+{% block content %}
+
+		<section class="section-top pf-hero" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Application received</h1>
+						<p>Thank you for applying to the Bangladesh Society for Bioinformatics.</p>
+					</div>
+				  </div>
+				</div>
+			</div>
+		</section>
+
+		<div class="pf-page">
+			<div class="pf pf-narrow">
+				<div class="pf-card">
+					<h3>What happens next</h3>
+					<p>1. The committee reviews your application and payment.</p>
+					<p>2. If approved, we email you a one-time sign-up code.</p>
+					<p>3. Use that code, with the same email address, to <a href="{% url 'core:signup' %}">create your account</a>.</p>
+					<p class="pf-muted" style="margin-top:14px">Please also check your spam folder for our email.</p>
+					<p style="margin-top:20px"><a class="pf-btn" href="{% url 'core:home' %}">Back to Home</a></p>
+				</div>
+			</div>
+		</div>
+
+{% endblock %}

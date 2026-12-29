@@ -86,74 +86,41 @@
 		<!-- END FEATURES -->
 		
 		
-		<!-- START TEAM MEMBERS -->
+		<!-- START FOUNDING COMMITTEE -->
+		<style>
+			.fc-card { height:100%; padding:34px 24px; background:#fff; border:1px solid #dde4ee; border-top:4px solid #0e5ca6; border-radius:8px; text-align:center; box-shadow:0 10px 28px -18px rgba(27,32,50,.35); }
+			.fc-role { display:inline-block; margin-bottom:10px; color:#d98a00; font:600 13px 'Poppins',sans-serif; letter-spacing:1.5px; text-transform:uppercase; }
+			.fc-card h3 { margin:0; color:#1b2032; font:500 24px 'Oswald',sans-serif; }
+		</style>
 		<section id="team" class="team_area section-padding">
-			<div class="container">								
+			<div class="container">
 				<div class="section-title text-center">
 					<h2>Founding Committee</h2>
 					<p>Meet the volunteers who guide the society and organize its activities throughout the year.</p>
-				</div>	
-				<div class="row text-center">
-					<div class="col-lg-3 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="our-team">
-							<div class="single-team">
-								<img src="{% static 'img/team/1.png' %}" class="img-fluid" alt="" />
-								<h3>[Full Name]</h3>
-								<p>Convener</p>
-							</div>	
-							<ul class="social">
-								<li><a href="#" class="ti-facebook facebook"></a></li>
-								<li><a href="#" class="ti-twitter twitter"></a></li>
-								<li><a href="#" class="ti-google google"></a></li>
-							</ul>						
-						</div><!--- END OUR TEAM -->	
-					</div><!--- END COL -->	
-					<div class="col-lg-3 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="our-team">
-							<div class="single-team">
-								<img src="{% static 'img/team/1.png' %}" class="img-fluid" alt="" />
-								<h3>[Full Name]</h3>
-								<p>Joint Convener</p>
-							</div>	
-							<ul class="social">
-								<li><a href="#" class="ti-facebook facebook"></a></li>
-								<li><a href="#" class="ti-twitter twitter"></a></li>
-								<li><a href="#" class="ti-google google"></a></li>
-							</ul>						
-						</div><!--- END OUR TEAM -->	
-					</div><!--- END COL -->	
-					<div class="col-lg-3 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
-						<div class="our-team">
-							<div class="single-team">
-								<img src="{% static 'img/team/1.png' %}" class="img-fluid" alt="" />
-								<h3>[Full Name]</h3>
-								<p>General Secretary</p>
-							</div>	
-							<ul class="social">
-								<li><a href="#" class="ti-facebook facebook"></a></li>
-								<li><a href="#" class="ti-twitter twitter"></a></li>
-								<li><a href="#" class="ti-google google"></a></li>
-							</ul>						
-						</div><!--- END OUR TEAM -->	
+				</div>
+				<div class="row justify-content-center">
+					<div class="col-lg-4 col-md-6 col-12 mb-4 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						<div class="fc-card">
+							<span class="fc-role">Convener</span>
+							<h3>[Full Name]</h3>
+						</div>
 					</div><!--- END COL -->
-					<div class="col-lg-3 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
-						<div class="our-team">
-							<div class="single-team">
-								<img src="{% static 'img/team/1.png' %}" class="img-fluid" alt="" />
-								<h3>[Full Name]</h3>
-								<p>Treasurer</p>
-							</div>	
-							<ul class="social">
-								<li><a href="#" class="ti-facebook facebook"></a></li>
-								<li><a href="#" class="ti-twitter twitter"></a></li>
-								<li><a href="#" class="ti-google google"></a></li>
-							</ul>						
-						</div><!--- END OUR TEAM -->	
-					</div><!--- END COL -->	  
-				</div><!--- END ROW -->			
+					<div class="col-lg-4 col-md-6 col-12 mb-4 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
+						<div class="fc-card">
+							<span class="fc-role">Joint Convener</span>
+							<h3>[Full Name]</h3>
+						</div>
+					</div><!--- END COL -->
+					<div class="col-lg-4 col-md-6 col-12 mb-4 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
+						<div class="fc-card">
+							<span class="fc-role">General Secretary</span>
+							<h3>[Full Name]</h3>
+						</div>
+					</div><!--- END COL -->
+				</div><!--- END ROW -->
 			</div><!--- END CONTAINER -->
 		</section>
-		<!-- END TEAM MEMBERS -->		
+		<!-- END FOUNDING COMMITTEE -->		
 		
 		<!-- HIRE US -->
 		<div class="hire_us_area section-padding">
@@ -170,7 +137,7 @@
 								<div class="hire_content">
 									<h2>Want to join our community?</h2>
 									<p>Become a member to attend workshops, collaborate on research, and connect with bioinformaticians across Bangladesh and beyond.</p>
-									<a class="btn_one" href="{% url 'core:signup' %}">Become a Member</a>
+									<a class="btn_one" href="{% url 'core:apply' %}">Apply for Membership</a>
 								</div>
 							</div><!-- END COL  -->		
 						</div><!-- END ROW -->	
@@ -217,43 +184,5 @@
 		</div>
 		<!-- END CONTACT -->		
 
-		<!-- START PARTNER LOGO -->
-		<div class="partner-logo section-padding">
-			<div class="container">										
-				<div class="row text-center">
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="single_logo single_logo_bm">
-							<a href="#"><img src="{% static 'img/partner/1.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/2.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
-						<div class="single_logo single_logo_bm">
-							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/4.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/5.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.6s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/6.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-				</div><!--- END ROW -->
-			</div><!--- END CONTAINER -->	
-		</div>
-		<!-- END PARTNER LOGO -->
 		
 {% endblock %}

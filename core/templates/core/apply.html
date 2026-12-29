@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Apply for Membership | BSB{% endblock %}
+
+{% block extra_css %}{% include 'core/_profile_css.html' %}
+<style>
+	.ap-types { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin:0 0 6px; }
+	.ap-type { display:block; position:relative; margin:0; padding:16px 18px 16px 48px; border:1px solid var(--pf-field); border-radius:8px; background:#fff; cursor:pointer; transition:border-color .15s, box-shadow .15s; }
+	.ap-type:hover { border-color:var(--pf-brand); }
+	.ap-type input { position:absolute; left:18px; top:20px; width:18px; height:18px; margin:0; accent-color:var(--pf-brand); }
+	.ap-type b { display:block; color:var(--pf-ink); font-weight:600; }
+	.ap-type span { display:block; color:var(--pf-muted); font-size:13.5px; }
+	.ap-type:has(input:checked) { border-color:var(--pf-brand); box-shadow:0 0 0 3px rgba(14,92,166,.15); background:#f4f8fd; }
+	.pf h3.ap-sec { margin:34px 0 16px; padding-bottom:8px; border-bottom:1px solid var(--pf-line); }
+	.ap-pay { background:#f8fafc; border:1px solid var(--pf-line); border-radius:8px; padding:18px 22px; margin-top:26px; }
+	.ap-pay p { margin:0 0 6px; }
+	.ap-captcha { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+	.ap-captcha b { font:500 22px 'Oswald',sans-serif; color:var(--pf-ink); }
+	.ap-captcha .pf-input { max-width:200px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+		<section class="section-top pf-hero" style="background-image: url({% static 'img/bg/section-top.png' %});background-size:cover; background-position: center center;">
+			<div class="container">
+				<div class="row">
+				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
+					<div class="section-top-title">
+						<h1>Apply for Membership</h1>
+						<p>Join the Bangladesh Society for Bioinformatics.</p>
+					</div>
+				  </div>
+				</div>
+			</div>
+		</section>
+
+		<div class="pf-page">
+			<div class="pf">
+				<div class="pf-card">
+					<form method="post" enctype="multipart/form-data" action="{% url 'core:apply' %}" novalidate>
+						{% csrf_token %}
+						<div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+						{% if form.errors %}<div class="pf-alert bad" role="alert">Please check the highlighted fields below.</div>{% endif %}
+
+						<h3 class="ap-sec" style="margin-top:0">Choose Membership Type</h3>
+						<div class="ap-types">
+							{% for value, label, fee in types %}
+							<label class="ap-type">
+								<input type="radio" name="membership_type" value="{{ value }}" required{% if selected_type == value %} checked{% endif %}>
+								<b>{{ label }}</b>
+								<span>{{ fee }}</span>
+							</label>
+							{% endfor %}
+						</div>
+						{% for e in form.membership_type.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+						<div class="pf-help">Fees follow the Society&rsquo;s constitution (<a href="{% url 'core:constitution' %}">Article IV</a>).</div>
+
+						{% for title, fields in form.section_fields %}
+						<h3 class="ap-sec">{{ title }}</h3>
+						<div class="pf-grid">
+							{% for f in fields %}
+							<div>
+								<label class="pf-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span style="color:#b42318">*</span>{% endif %}</label>
+								{{ f }}
+								{% for e in f.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+								{% if f.help_text %}<div class="pf-help">{{ f.help_text }}</div>{% endif %}
+							</div>
+							{% endfor %}
+						</div>
+						{% endfor %}
+
+						{% if payment_info %}
+						<div class="ap-pay">
+							<p><strong>Please pay your membership fee and give us the transaction ID or proof of payment:</strong></p>
+							{% for line in payment_info %}<p>{{ line }}</p>{% endfor %}
+						</div>
+						{% endif %}
+
+						<p class="pf-alert" style="margin-top:26px"><strong>Eligibility:</strong> a degree from a recognised university and an active interest in bioinformatics. Students of bioinformatics and related fields may apply as Student members.</p>
+
+						<label class="pf-label" for="{{ form.captcha_answer.id_for_label }}">Verification <span style="color:#b42318">*</span></label>
+						<div class="ap-captcha"><b>{{ form.captcha_question }}</b>{{ form.captcha_answer }}</div>
+						{% for e in form.captcha_answer.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+
+						<div class="pf-formactions" style="margin-top:24px">
+							<button type="submit" class="pf-btn">Submit application</button>
+							<span class="pf-muted" style="font-size:13.5px">We review every application. After approval we email you a code to create your account.</span>
+						</div>
+					</form>
+					<p class="pf-switch">Already have a code? <a href="{% url 'core:signup' %}">Create your account</a> &middot; Already a member? <a href="{% url 'core:signin' %}">Sign in</a></p>
+				</div>
+			</div>
+		</div>
+
+{% endblock %}

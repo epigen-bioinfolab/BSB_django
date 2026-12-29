@@ -11,7 +11,7 @@
 				<div class="row">
 				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
 					<div class="section-top-title">
-						<h1>Our Annual Events</h1>
+						<h1>Events</h1>
 					</div>
 				  </div><!--- END COL -->
 				</div><!--- END ROW -->
@@ -22,44 +22,43 @@
 		<!-- START EVENTS LIST -->
 		<section class="portfolio_project_area section-padding">
 			<div class="container">
+				<div class="section-title text-center">
+					<h2>Upcoming Events</h2>
+				</div>
 				<div class="row">
+				{% for event in upcoming %}
 				  <div class="col-lg-12 col-sm-12 col-xs-12">
 					<div class="single_project">
-						<img src="{% static 'img/activities/1.jpeg' %}" class="img-fluid" alt="Annual Bioinformatics Conference" />
-						<h1>01</h1>
-						<h2>Annual Bioinformatics Conference</h2>
-						<p>[Date] | [Venue]<br />Our yearly gathering of researchers, students, and industry professionals. The event features keynote talks, oral and poster presentations, and panel discussions on genomics, computational biology, and data-driven life science research in Bangladesh.</p>
-						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
+						<a href="{% url 'core:event_detail' event.slug %}"><img src="{{ event.image_url }}" class="img-fluid" alt="{{ event.title }}" /></a>
+						<h1>{{ forloop.counter|stringformat:"02d" }}</h1>
+						<h2><a href="{% url 'core:event_detail' event.slug %}">{{ event.title }}</a></h2>
+						<p>{{ event.date_display }}{% if event.venue %} | {{ event.venue }}{% endif %}{% if event.summary %}<br />{{ event.summary }}{% endif %}</p>
+						<a class="btn_one" href="{% url 'core:event_detail' event.slug %}">View Details</a>
 					</div>
 				  </div><!--- END COL -->
-				  <div class="col-lg-12 col-sm-12 col-xs-12">
-					<div class="single_project">
-						<img src="{% static 'img/activities/2.jpeg' %}" class="img-fluid" alt="Hands-on Workshop" />
-						<h1>02</h1>
-						<h2>Hands-on Genomics Data Analysis Workshop</h2>
-						<p>[Date] | [Venue]<br />A practical workshop for beginners covering sequence analysis, command-line tools, and basic scripting in Python and R. Participants work through guided exercises with sample datasets and mentor support.</p>
-						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
-					</div>
-				  </div><!--- END COL -->
-				  <div class="col-lg-12 col-sm-12 col-xs-12">
-					<div class="single_project">
-						<img src="{% static 'img/activities/3.jpeg' %}" class="img-fluid" alt="Scientific Seminar Series" />
-						<h1>03</h1>
-						<h2>Scientific Seminar Series</h2>
-						<p>[Date] | [Venue]<br />An open seminar where national and international scientists share recent findings in areas such as precision medicine, microbial genomics, and machine learning in biology, followed by a Q&A session with the audience.</p>
-						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
-					</div>
-				  </div><!--- END COL -->
-				  <div class="col-lg-12 col-sm-12 col-xs-12">
-					<div class="single_project">
-						<img src="{% static 'img/activities/4.jpeg' %}" class="img-fluid" alt="Public Awareness Program" />
-						<h1>04</h1>
-						<h2>Public Awareness Program</h2>
-						<p>[Date] | [Venue]<br />A community event that introduces students and the public to bioinformatics, genomics, and their role in healthcare, agriculture, and the environment, with short talks and interactive activities.</p>
-						<a class="btn_one" href="{% url 'core:single_project' %}">View Details</a>
-					</div>
-				  </div><!--- END COL -->
+				{% empty %}
+				  <div class="col-lg-12 text-center"><p>No upcoming events at the moment. Please check back soon.</p></div>
+				{% endfor %}
 				</div><!--- END ROW -->
+
+				{% if past %}
+				<div class="section-title text-center mt-5">
+					<h2>Past Events</h2>
+				</div>
+				<div class="row">
+				{% for event in past %}
+				  <div class="col-lg-12 col-sm-12 col-xs-12">
+					<div class="single_project">
+						<a href="{% url 'core:event_detail' event.slug %}"><img src="{{ event.image_url }}" class="img-fluid" alt="{{ event.title }}" /></a>
+						<h1>{{ forloop.counter|stringformat:"02d" }}</h1>
+						<h2><a href="{% url 'core:event_detail' event.slug %}">{{ event.title }}</a></h2>
+						<p>{{ event.date_display }}{% if event.venue %} | {{ event.venue }}{% endif %}{% if event.summary %}<br />{{ event.summary }}{% endif %}</p>
+						<a class="btn_one" href="{% url 'core:event_detail' event.slug %}">View Details</a>
+					</div>
+				  </div><!--- END COL -->
+				{% endfor %}
+				</div><!--- END ROW -->
+				{% endif %}
 			</div><!--- END CONTAINER -->
 		</section>
 		<!-- END EVENTS LIST -->

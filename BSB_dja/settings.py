@@ -46,6 +46,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.site_menu',
             ],
         },
     },
@@ -68,7 +69,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Dhaka'
 USE_I18N = True
 USE_TZ = True
 
@@ -81,11 +82,38 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# Email. Until EMAIL_HOST is set (in /etc/bsb.env on the server), emails are only
+# printed in the server log, so give approved members their sign-up code by hand
+# (the admin shows it). To send real email add these lines to /etc/bsb.env:
+#   EMAIL_HOST=smtp.example.com   EMAIL_PORT=587
+#   EMAIL_HOST_USER=...           EMAIL_HOST_PASSWORD=...
+#   DEFAULT_FROM_EMAIL="Bangladesh Society for Bioinformatics <no-reply@your-domain>"
+if os.environ.get('EMAIL_HOST'):
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ['EMAIL_HOST'],
+                'port': int(os.environ.get('EMAIL_PORT', '587')),
+                'username': os.environ.get('EMAIL_HOST_USER', ''),
+                'password': os.environ.get('EMAIL_HOST_PASSWORD', ''),
+                'use_tls': os.environ.get('EMAIL_USE_TLS', '1') == '1',
+            },
+        },
+    }
+else:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DEFAULT_FROM_EMAIL', 'Bangladesh Society for Bioinformatics <no-reply@bsb-bd.org>')
+
+# Shown under the membership application form (one line per item). Leave the list
+# empty to hide the box. Example:
+#   MEMBERSHIP_PAYMENT_INFO = ['bKash (Payment): 01XXXXXXXXX', 'Bank: ..., Account No.: ...']
+MEMBERSHIP_PAYMENT_INFO = []
 
 LOGIN_URL = 'core:signin'
 LOGIN_REDIRECT_URL = 'core:home'

@@ -26,7 +26,7 @@
 								<li><a href="{% url 'core:constitution' %}">Constitution</a></li>
 								<li><a href="{% url 'core:portfolio' %}">Portfolio</a></li>
 								<li><a href="{% url 'core:news' %}">News</a></li>
-								<li><a href="{% url 'core:blog_sidebar' %}">Events</a></li>
+								<li><a href="{% url 'core:events' %}">Events</a></li>
 								<li><a href="{% url 'core:contact' %}">Contact</a></li>
 							</ul>
 						</div>
@@ -47,26 +47,29 @@
 						<div class="single_footer">
 							<h4>Publication</h4>
 							<ul>
-								<li><a href="{% url 'core:blog_single' %}">Notice</a></li>
-								<li><a href="{% url 'core:blog_single' %}">Annual Reports</a></li>
-								<li><a href="{% url 'core:blog_single' %}">Newsletter</a></li>
-								<li><a href="{% url 'core:blog_single' %}">Special Publications</a></li>
+								<li><a href="{% url 'core:publication_category' 'notice' %}">Notice</a></li>
+								<li><a href="{% url 'core:publication_category' 'annual-report' %}">Annual Reports</a></li>
+								<li><a href="{% url 'core:publication_category' 'newsletter' %}">Newsletter</a></li>
+								<li><a href="{% url 'core:publication_category' 'special-publication' %}">Special Publications</a></li>
 							</ul>
 						</div>
 					</div><!--- END COL -->
 					<div class="col-lg-3 col-sm-6 col-xs-12">
-						<div class="newsletter-form">
+						<div class="newsletter-form" id="newsletter">
 							<h4>Subscribe for Updates</h4>
-							 <form id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" method="post">
+							 <form id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" method="post" action="{% url 'core:subscribe' %}">
 								{% csrf_token %}
+								<input type="hidden" name="next" value="{{ request.path }}">
+								<div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 								<div class="input-group input-group-lg newsletter">
-									<input type="email" name="EMAIL" class="subscribe__input" placeholder="Email Address" required>
+									<input type="email" name="email" class="subscribe__input" placeholder="Email Address" required>
 									<button type="submit" class="subs_btn">Subscribe</button>
 								</div>
 								
 								<div id="mce-responses">
-									<div class="response" id="mce-error-response" style="display:none"></div>
-									<div class="response" id="mce-success-response" style="display:none"></div>
+									{% for message in messages %}
+									<div class="response" style="display:block;margin-top:10px;color:{% if message.tags == 'success' %}#8be28f{% else %}#ffb3b3{% endif %}">{{ message }}</div>
+									{% endfor %}
 								</div>
 							</form>
 						</div>

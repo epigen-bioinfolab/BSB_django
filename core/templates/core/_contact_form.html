@@ -1,0 +1,25 @@
+<form id="contact-form" method="post" action="{% url 'core:contact' %}">
+	{% csrf_token %}
+	<div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+	<div class="row">
+		<div class="form-group col-md-6">
+			<input type="text" name="name" class="form-control" placeholder="Name" required="required" maxlength="120" value="{{ form.name.value|default:'' }}">
+			{% for e in form.name.errors %}<small style="display:block;text-align:left;color:#ffdd99">{{ e }}</small>{% endfor %}
+		</div>
+		<div class="form-group col-md-6">
+			<input type="email" name="email" class="form-control" placeholder="Email" required="required" maxlength="254" value="{{ form.email.value|default:'' }}">
+			{% for e in form.email.errors %}<small style="display:block;text-align:left;color:#ffdd99">{{ e }}</small>{% endfor %}
+		</div>
+		<div class="form-group col-md-12">
+			<input type="text" name="subject" class="form-control" placeholder="Subject" required="required" maxlength="200" value="{{ form.subject.value|default:'' }}">
+			{% for e in form.subject.errors %}<small style="display:block;text-align:left;color:#ffdd99">{{ e }}</small>{% endfor %}
+		</div>
+		<div class="form-group col-md-12">
+			<textarea rows="6" name="message" class="form-control" placeholder="Type your message here..." required="required">{{ form.message.value|default:'' }}</textarea>
+			{% for e in form.message.errors %}<small style="display:block;text-align:left;color:#ffdd99">{{ e }}</small>{% endfor %}
+		</div>
+		<div class="col-md-12 text-center">
+			<button type="submit" value="Send message" name="submit" id="submitButton" class="contact_btn" title="Submit Your Message!">Send Message</button>
+		</div>
+	</div>
+</form>

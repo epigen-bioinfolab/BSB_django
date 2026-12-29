@@ -1,3 +1,7 @@
+import secrets
+
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import PasswordChangeView
@@ -6,10 +10,14 @@ from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-from .forms import (AccountSettingsForm, PROFILE_SECTIONS, ProfileForm,
-                    SignUpForm)
-from .models import MemberCategory, Post, Profile
+from .forms import (AccountSettingsForm, ContactForm, MembershipApplicationForm,
+                    PROFILE_SECTIONS, ProfileForm, SignUpForm, SubscribeForm)
+from .membership import fill_profile_from_application
+from .models import (Event, MemberCategory, MembershipApplication, Post, Profile,
+                     SitePublication, Subscriber)
 
 SIGNIN = 'core:signin'
 
@@ -22,10 +30,33 @@ def home(request):
 
 def contact(request):
     if request.method == 'POST':
-        # TODO: save to a model or send_mail() using
-        # request.POST['name'], ['email'], ['subject'], ['message']
-        return redirect('core:thank_you')
-    return render(request, 'core/contact.html')
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            if not form.cleaned_data.get('website'):   # filled-in trap = spam bot
+                form.save()
+            return redirect('core:thank_you')
+    else:
+        form = ContactForm()
+    return render(request, 'core/contact.html', {'form': form})
+
+
+@require_POST
+def subscribe(request):
+    """Newsletter box in the footer."""
+    nxt = request.POST.get('next', '').split('#')[0]
+    if not url_has_allowed_host_and_scheme(
+            nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        nxt = reverse('core:home')
+    form = SubscribeForm(request.POST)
+    if form.is_valid():
+        if not request.POST.get('website'):           # trap for spam bots
+            Subscriber.objects.update_or_create(
+                email=form.cleaned_data['email'].lower(),
+                defaults={'is_active': True})
+        messages.success(request, 'Thank you for subscribing!')
+    else:
+        messages.error(request, 'Please enter a valid email address.')
+    return redirect(f'{nxt}#newsletter')
 
 
 # ------------------------------------------------------------------- accounts
@@ -36,7 +67,10 @@ def signup(request):
         form = SignUpForm(request.POST)
         if form.is_valid():
             user = form.save()
-            Profile.objects.get_or_create(user=user)
+            if form.application:
+                fill_profile_from_application(form.application, user)
+            else:
+                Profile.objects.get_or_create(user=user)
             login(request, user)
             return redirect('core:my_profile')
     else:
@@ -142,9 +176,42 @@ def members(request, category):
                 .select_related('user'))
     return render(request, 'core/team.html', {
         'title': cat.name,
-        'description': cat.description or f'Our {cat.name.lower()}s.',
+        'description': cat.description,
         'category': cat,
         'members': profiles,
+    })
+
+
+# ------------------------------------------------------- membership application
+def _new_captcha(request):
+    """A small sum for the form. The answer waits in the visitor's session."""
+    a, b = secrets.randbelow(8) + 2, secrets.randbelow(8) + 2
+    if secrets.randbelow(2):
+        question, answer = f'What is {a} + {b} ?', a + b
+    else:
+        question, answer = f'What is {a} \u00d7 {b} ?', a * b
+    request.session['apply_captcha'] = answer
+    return question
+
+
+def apply(request):
+    posting = request.method == 'POST'
+    form = MembershipApplicationForm(
+        request.POST if posting else None,
+        request.FILES if posting else None,
+        expected_answer=request.session.get('apply_captcha') if posting else None)
+    if posting and form.is_valid():
+        if not form.cleaned_data.get('website'):          # filled-in trap = spam bot
+            form.save()
+        request.session.pop('apply_captcha', None)
+        return redirect('core:apply_done')
+    form.captcha_question = _new_captcha(request)         # a fresh question every time
+    return render(request, 'core/apply.html', {
+        'form': form,
+        'types': [(value, label, MembershipApplication.FEES[value])
+                  for value, label in MembershipApplication.TYPE_CHOICES],
+        'selected_type': form['membership_type'].value() or '',
+        'payment_info': getattr(settings, 'MEMBERSHIP_PAYMENT_INFO', []),
     })
 
 
@@ -206,4 +273,66 @@ def news_detail(request, slug):
         'categories': _news_categories(),
         'older_post': older.order_by('-published_at').first(),
         'newer_post': newer.order_by('published_at').first(),
+    })
+
+
+# --------------------------------------------------------------- publications
+PUBLICATIONS_PER_PAGE = 9
+
+
+def publication_list(request, category=None):
+    plurals = SitePublication.CATEGORY_PLURALS
+    if category is not None and category not in plurals:
+        raise Http404
+    items = SitePublication.objects.published()
+    if category:
+        items = items.filter(category=category)
+    q = request.GET.get('q', '').strip()
+    if q:
+        items = items.filter(
+            Q(title__icontains=q) | Q(summary__icontains=q) | Q(body__icontains=q))
+
+    paginator = Paginator(items, PUBLICATIONS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    page_range = paginator.get_elided_page_range(
+        page_obj.number, on_each_side=1, on_ends=1)
+    params = request.GET.copy()
+    params.pop('page', None)
+    extra_query = f'&{params.urlencode()}' if params else ''
+
+    return render(request, 'core/publications.html', {
+        'page_obj': page_obj,
+        'page_range': page_range,
+        'q': q,
+        'category': category,
+        'heading': plurals.get(category, 'Publications'),
+        'tabs': [(slug, label) for slug, label in plurals.items()],
+        'extra_query': extra_query,
+    })
+
+
+def publication_detail(request, slug):
+    published = SitePublication.objects.published()
+    item = get_object_or_404(published, slug=slug)
+    related = published.filter(category=item.category).exclude(pk=item.pk)[:3]
+    return render(request, 'core/publication_detail.html', {
+        'item': item,
+        'related': related,
+        'category_plural': SitePublication.CATEGORY_PLURALS[item.category],
+    })
+
+
+# --------------------------------------------------------------------- events
+def event_list(request):
+    return render(request, 'core/events.html', {
+        'upcoming': Event.objects.upcoming().order_by('starts_at'),
+        'past': Event.objects.past(),
+    })
+
+
+def event_detail(request, slug):
+    event = get_object_or_404(Event.objects.published(), slug=slug)
+    return render(request, 'core/event_detail.html', {
+        'event': event,
+        'others': Event.objects.upcoming().exclude(pk=event.pk).order_by('starts_at')[:3],
     })

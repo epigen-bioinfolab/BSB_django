@@ -27,17 +27,24 @@
 						{% csrf_token %}
 						{% for e in form.non_field_errors %}<div class="pf-alert bad" role="alert">{{ e }}</div>{% endfor %}
 
+						<div class="pf-alert">Accounts are for approved members. Enter the email you applied with and the sign-up code we emailed you. No code yet? <a href="{% url 'core:apply' %}">Apply for membership</a>.</div>
+
 						<div class="pf-grid">
 							<div class="pf-span">
-								<label class="pf-label" for="{{ form.username.id_for_label }}">Username</label>
-								{{ form.username }}
-								{% for e in form.username.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
-								<div class="pf-help">3 to 30 letters, numbers, hyphens or underscores. It is also your profile address, and you can sign in with it or your email.</div>
+								<label class="pf-label" for="{{ form.approval_code.id_for_label }}">Sign-up code</label>
+								{{ form.approval_code }}
+								{% for e in form.approval_code.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
 							</div>
 							<div class="pf-span">
 								<label class="pf-label" for="{{ form.email.id_for_label }}">Email address</label>
 								{{ form.email }}
 								{% for e in form.email.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+							</div>
+							<div class="pf-span">
+								<label class="pf-label" for="{{ form.username.id_for_label }}">Username</label>
+								{{ form.username }}
+								{% for e in form.username.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+								<div class="pf-help">3 to 30 letters, numbers, hyphens or underscores. It is also your profile address, and you can sign in with it or your email.</div>
 							</div>
 							<div>
 								<label class="pf-label" for="{{ form.password1.id_for_label }}">Password</label>
@@ -52,7 +59,7 @@
 							<div class="pf-span pf-help" style="margin-top:-6px;">Use at least 8 characters. Avoid common passwords and all-number passwords.</div>
 						</div>
 
-						<p class="pf-muted" style="font-size:13.5px; margin:18px 0 16px;">An administrator reviews new profiles before they appear on the public members pages.</p>
+						<p class="pf-muted" style="font-size:13.5px; margin:18px 0 16px;">Your profile appears on the public members page for your category.</p>
 						<button type="submit" class="pf-btn pf-block">Create account</button>
 					</form>
 					<p class="pf-switch">Already have an account? <a href="{% url 'core:signin' %}">Sign in</a></p>

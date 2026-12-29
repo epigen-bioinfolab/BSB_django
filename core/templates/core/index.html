@@ -1,142 +1,163 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block extra_css %}
+<style>
+	/* ---------- hero ---------- */
+	.hm-hero { position:relative; overflow:hidden; padding:205px 0 150px; color:#fff; text-align:center;
+		background:radial-gradient(900px 420px at 12% 8%, rgba(255,170,23,.16), transparent 60%),
+			radial-gradient(900px 520px at 92% 100%, rgba(90,180,255,.28), transparent 62%),
+			linear-gradient(135deg, #082a55 0%, #0e5ca6 58%, #1479c9 100%); }
+	.hm-helix { position:absolute; left:50%; top:50%; width:1400px; max-width:none; height:520px; transform:translate(-50%,-50%); opacity:.13; pointer-events:none;
+		-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); mask-image:linear-gradient(90deg, transparent 0, #000 22%, #000 78%, transparent 100%); }
+	.hm-hero .container { position:relative; z-index:2; }
+	.hm-hero h1 { margin:0; padding:0; color:#fff; font-family:'Oswald',sans-serif; font-weight:500; line-height:1.12; letter-spacing:.2px; text-transform:none; }
+	.hm-hero h1 small { display:block; margin-bottom:12px; font-size:clamp(20px,2.6vw,30px); font-weight:300; letter-spacing:4px; text-transform:uppercase; color:#cfe3f8; }
+	.hm-hero h1 span { display:block; font-size:clamp(34px,6vw,68px); font-weight:600; }
+	.hm-hero h1::before, .hm-hero h1::after { content:none !important; }
+	.hm-rule { width:84px; height:4px; margin:26px auto 24px; border-radius:2px; background:#ffaa17; }
+	.hm-lead { max-width:680px; margin:0 auto 34px; color:#dbe8f6; font:300 18px/1.75 'Poppins',sans-serif; }
+	.hm-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; }
+	.hm-btn { display:inline-block; padding:14px 32px; border:2px solid #ffaa17; border-radius:50px; background:#ffaa17; color:#1b2032 !important; font:600 15px/1 'Poppins',sans-serif; text-decoration:none !important; transition:transform .15s, background .15s, color .15s; }
+	.hm-btn:hover { transform:translateY(-2px); background:#ffbe4d; border-color:#ffbe4d; }
+	.hm-btn.ghost { background:transparent; border-color:rgba(255,255,255,.7); color:#fff !important; }
+	.hm-btn.ghost:hover { background:#fff; color:#0e5ca6 !important; border-color:#fff; }
+
+	/* ---------- quick links ---------- */
+	.hm-quick { position:relative; z-index:3; margin-top:-62px; }
+	.hm-quick .row { margin:0 -8px; }
+	.hm-quick .col { padding:0 8px; margin-bottom:16px; }
+	.hm-tile { display:flex; align-items:center; gap:14px; height:100%; padding:20px 22px; background:#fff; border:1px solid #e3e9f2; border-radius:10px; color:#1b2032; box-shadow:0 18px 40px -24px rgba(8,42,85,.55); transition:transform .15s, box-shadow .15s; }
+	.hm-tile:hover { transform:translateY(-3px); box-shadow:0 22px 44px -22px rgba(8,42,85,.6); color:#0e5ca6; }
+	.hm-tile svg { flex:none; color:#0e5ca6; }
+	.hm-tile b { display:block; font:600 16px 'Poppins',sans-serif; }
+	.hm-tile span { display:block; font-size:13px; color:#667085; }
+
+	/* ---------- what we do ---------- */
+	.hm-work { padding:90px 0 80px; background:#f6f9fd; }
+	.hm-head { max-width:720px; margin:0 auto 48px; text-align:center; }
+	.hm-eyebrow { display:block; margin-bottom:8px; color:#d98a00; font:600 13px 'Poppins',sans-serif; letter-spacing:2.5px; text-transform:uppercase; }
+	.hm-head h2 { margin:0 0 14px; color:#1b2032; font:500 38px 'Oswald',sans-serif; }
+	.hm-head h2::before, .hm-head h2::after { content:none !important; }
+	.hm-head p { margin:0; color:#5b6678; font-size:16.5px; line-height:1.8; }
+	.hm-card { position:relative; display:block; height:100%; padding:34px 30px 30px; background:#fff; border:1px solid #e3e9f2; border-radius:12px; color:#3d4657; overflow:hidden; transition:transform .18s, box-shadow .18s, border-color .18s; }
+	.hm-card::before { content:''; position:absolute; left:0; top:0; width:100%; height:4px; background:#ffaa17; transform:scaleX(0); transform-origin:left; transition:transform .25s; }
+	.hm-card:hover { transform:translateY(-5px); border-color:#cfdcec; box-shadow:0 22px 44px -26px rgba(8,42,85,.5); color:#3d4657; }
+	.hm-card:hover::before { transform:scaleX(1); }
+	.hm-ico { display:flex; align-items:center; justify-content:center; width:58px; height:58px; margin-bottom:20px; border-radius:14px; background:#e8f0f9; color:#0e5ca6; }
+	.hm-card h4 { margin:0 0 10px; color:#1b2032; font:500 22px 'Oswald',sans-serif; text-transform:none; }
+	.hm-card h4::before, .hm-card h4::after { content:none !important; }
+	.hm-card p { margin:0 0 16px; font-size:15px; line-height:1.75; }
+	.hm-more { color:#0e5ca6; font:500 14px 'Poppins',sans-serif; }
+	.hm-card:hover .hm-more { color:#d98a00; }
+	.hm-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:26px; }
+
+	/* ---------- join band ---------- */
+	.hm-join { padding:74px 0; color:#fff; background:linear-gradient(120deg, #082a55, #0e5ca6); text-align:center; }
+	.hm-join h2 { margin:0 0 12px; color:#fff; font:500 34px 'Oswald',sans-serif; }
+	.hm-join h2::before, .hm-join h2::after { content:none !important; }
+	.hm-join p { max-width:640px; margin:0 auto 26px; color:#dbe8f6; font-size:16.5px; line-height:1.8; }
+
+	@media (max-width: 991px) { .hm-grid { grid-template-columns:repeat(2,1fr); } }
+	@media (max-width: 767px) {
+		.hm-hero { padding:150px 0 120px; }
+		.hm-lead { font-size:16px; }
+		.hm-grid { grid-template-columns:1fr; }
+		.hm-head h2 { font-size:31px; }
+	}
+	@media (prefers-reduced-motion: reduce) { .hm-btn, .hm-tile, .hm-card, .hm-card::before { transition:none; } }
+</style>
+{% endblock %}
+
 {% block content %}
-	
+
 		<!-- START HOME -->
-		<div id="kenburns_061" class="carousel slide ps_indicators_txt_icon ps_control_txt_icon data-bs-target kbrns_zoomInOut thumb_scroll_x swipe_x ps_easeOutQuart" data-ride="carousel" data-pause="hover" data-interval="10000" data-duration="2000">
-			<!-- Wrapper For Slides -->
-			<div class="carousel-inner" role="listbox">
-				<!-- First Slide -->
-				<div class="carousel-item active">
-					<!-- Slide Background -->
-					<img src="{% static 'img/bg/1.jpg' %}" alt="slider-image" />
-					<!-- Left Slide Text Layer -->
-					<div class="kenburns_061_slide" data-animation="animated fadeInRight">
-						<h2>Leading Bioinformatics Community</h2>
-						<h1>Bangladesh Society for Bioinformatics</h1>
-						<h3>Advancing Computational Biology in Bangladesh</h3>
-						<a href="#">learn more</a>
-					</div><!-- /Left Slide Text Layer -->
-				</div><!-- /item -->
-				<!-- End of Slide -->
-				<!-- Second Slide -->
-				<div class="carousel-item">
-					<!-- Slide Background -->
-					<img src="{% static 'img/bg/1.jpg' %}" alt="slider-image" />
-					<!-- Right Slide Text Layer -->
-					<div class="kenburns_061_slide kenburns_061_slide_right" data-animation="animated fadeInLeft">
-						<h2>Leading Bioinformatics Community</h2>
-						<h1>Bangladesh Society for Bioinformatics</h1>
-						<h3>Advancing Computational Biology in Bangladesh</h3>
-						<a href="#">learn more</a>
-					</div><!-- /Right Slide Text Layer -->
-				</div><!-- /item -->
-				<!-- End of Slide -->
-				<!-- Third Slide -->
-				<div class="carousel-item">
-					<!-- Slide Background -->
-					<img src="{% static 'img/bg/1.jpg' %}" alt="slider-image" />
-					<!-- Center Slide Text Layer -->
-					<div class="kenburns_061_slide kenburns_061_slide_center" data-animation="animated fadeInDown">
-						<h2>Leading Bioinformatics Community</h2>
-						<h1>Bangladesh Society for Bioinformatics</h1>
-						<h3>Advancing Computational Biology in Bangladesh</h3>
-						<a href="{% url 'core:about' %}">learn more</a>
-					</div><!-- /Center Slide Text Layer -->
-				</div><!-- /item -->
-				<!-- End of Slide -->
-			</div><!-- End of Wrapper For Slides -->
-			<button class="carousel-control-prev" type="button" data-bs-target="#kenburns_061" data-bs-slide="prev">
-				<span class="carousel-control-prev-icon" aria-hidden="true"></span>
-				<span class="visually-hidden">Previous</span>
-			</button>
-			<button class="carousel-control-next" type="button" data-bs-target="#kenburns_061" data-bs-slide="next">
-				<span class="carousel-control-next-icon" aria-hidden="true"></span>
-				<span class="visually-hidden">Next</span>
-			</button>		
-		</div>
-		<!-- END  HOME -->	
-
-		<!-- FEATURES -->
-		<section class="feature_area">
-			<div class="container">	
-				<div class="row feature_bg">
-					<div class="section-title text-center">		
-						<h2>What We Do</h2>
-						<p>The Bangladesh Society for Bioinformatics brings together students, researchers, and professionals to advance computational biology and genomics research across the country.</p>
-					</div>					
-					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="single_feature">
-							<img src="{% static 'img/icon/team-work.png' %}" alt="icon" />
-							<h4>Research Collaboration</h4>
-							<p>We connect scientists across universities and institutes to work together on genomics, proteomics, and computational biology projects.</p>
-						</div>
-					</div><!-- END COL -->				
-					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="single_feature">
-							<img src="{% static 'img/icon/training.png' %}" alt="icon" />
-							<h4>Training & Workshops</h4>
-							<p>Hands-on workshops on sequence analysis, data science, and programming for biologists at every level, from beginners to advanced users.</p>
-						</div>
-					</div><!-- END COL -->				
-					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="single_feature">
-							<img src="{% static 'img/icon/web.png' %}" alt="icon" />
-							<h4>Open-Source Tools & Data</h4>
-							<p>We promote open science by sharing bioinformatics tools, pipelines, and datasets relevant to Bangladesh's research community.</p>
-						</div>
-					</div><!-- END COL -->				
-					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
-						<div class="single_feature">
-							<img src="{% static 'img/icon/insurance.png' %}" alt="icon" />
-							<h4>Policy & Advocacy</h4>
-							<p>We advocate for national investment in genomics, biotechnology infrastructure, and bioinformatics education and research funding.</p>
-						</div>
-					</div><!-- END COL -->				
-					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
-						<div class="single_feature">
-							<img src="{% static 'img/icon/mentorship.png' %}" alt="icon" />
-							<h4>Mentorship & Careers</h4>
-							<p>Guidance for young researchers through mentorship programs, career talks, and connections to academic and industry opportunities.</p>
-						</div>
-					</div><!-- END COL -->		
-					<div class="col-lg-4 col-sm-6 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
-						<div class="single_feature">
-							<img src="{% static 'img/icon/conference.png' %}" alt="icon" />
-							<h4>Conferences & Seminars</h4>
-							<p>We organize seminars, symposiums, and annual conferences where members present findings and learn from national and international experts.</p>
-						</div>
-					</div><!-- END COL -->				
-				</div><!-- END ROW -->				
-			</div><!--- END CONTAINER -->
+		<section class="hm-hero">
+			<svg class="hm-helix" viewBox="0 0 1400 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><polyline points="0,260.0 6,271.9 12,283.6 18,295.0 24,305.8 30,315.8 36,325.0 42,333.2 48,340.2 54,346.0 60,350.4 66,353.3 72,354.8 78,354.8 84,353.3 90,350.4 96,346.0 102,340.2 108,333.2 114,325.0 120,315.8 126,305.8 132,295.0 138,283.6 144,271.9 150,260.0 156,248.1 162,236.4 168,225.0 174,214.2 180,204.2 186,195.0 192,186.8 198,179.8 204,174.0 210,169.6 216,166.7 222,165.2 228,165.2 234,166.7 240,169.6 246,174.0 252,179.8 258,186.8 264,195.0 270,204.2 276,214.2 282,225.0 288,236.4 294,248.1 300,260.0 306,271.9 312,283.6 318,295.0 324,305.8 330,315.8 336,325.0 342,333.2 348,340.2 354,346.0 360,350.4 366,353.3 372,354.8 378,354.8 384,353.3 390,350.4 396,346.0 402,340.2 408,333.2 414,325.0 420,315.8 426,305.8 432,295.0 438,283.6 444,271.9 450,260.0 456,248.1 462,236.4 468,225.0 474,214.2 480,204.2 486,195.0 492,186.8 498,179.8 504,174.0 510,169.6 516,166.7 522,165.2 528,165.2 534,166.7 540,169.6 546,174.0 552,179.8 558,186.8 564,195.0 570,204.2 576,214.2 582,225.0 588,236.4 594,248.1 600,260.0 606,271.9 612,283.6 618,295.0 624,305.8 630,315.8 636,325.0 642,333.2 648,340.2 654,346.0 660,350.4 666,353.3 672,354.8 678,354.8 684,353.3 690,350.4 696,346.0 702,340.2 708,333.2 714,325.0 720,315.8 726,305.8 732,295.0 738,283.6 744,271.9 750,260.0 756,248.1 762,236.4 768,225.0 774,214.2 780,204.2 786,195.0 792,186.8 798,179.8 804,174.0 810,169.6 816,166.7 822,165.2 828,165.2 834,166.7 840,169.6 846,174.0 852,179.8 858,186.8 864,195.0 870,204.2 876,214.2 882,225.0 888,236.4 894,248.1 900,260.0 906,271.9 912,283.6 918,295.0 924,305.8 930,315.8 936,325.0 942,333.2 948,340.2 954,346.0 960,350.4 966,353.3 972,354.8 978,354.8 984,353.3 990,350.4 996,346.0 1002,340.2 1008,333.2 1014,325.0 1020,315.8 1026,305.8 1032,295.0 1038,283.6 1044,271.9 1050,260.0 1056,248.1 1062,236.4 1068,225.0 1074,214.2 1080,204.2 1086,195.0 1092,186.8 1098,179.8 1104,174.0 1110,169.6 1116,166.7 1122,165.2 1128,165.2 1134,166.7 1140,169.6 1146,174.0 1152,179.8 1158,186.8 1164,195.0 1170,204.2 1176,214.2 1182,225.0 1188,236.4 1194,248.1 1200,260.0 1206,271.9 1212,283.6 1218,295.0 1224,305.8 1230,315.8 1236,325.0 1242,333.2 1248,340.2 1254,346.0 1260,350.4 1266,353.3 1272,354.8 1278,354.8 1284,353.3 1290,350.4 1296,346.0 1302,340.2 1308,333.2 1314,325.0 1320,315.8 1326,305.8 1332,295.0 1338,283.6 1344,271.9 1350,260.0 1356,248.1 1362,236.4 1368,225.0 1374,214.2 1380,204.2 1386,195.0 1392,186.8 1398,179.8"/><polyline points="0,260.0 6,248.1 12,236.4 18,225.0 24,214.2 30,204.2 36,195.0 42,186.8 48,179.8 54,174.0 60,169.6 66,166.7 72,165.2 78,165.2 84,166.7 90,169.6 96,174.0 102,179.8 108,186.8 114,195.0 120,204.2 126,214.2 132,225.0 138,236.4 144,248.1 150,260.0 156,271.9 162,283.6 168,295.0 174,305.8 180,315.8 186,325.0 192,333.2 198,340.2 204,346.0 210,350.4 216,353.3 222,354.8 228,354.8 234,353.3 240,350.4 246,346.0 252,340.2 258,333.2 264,325.0 270,315.8 276,305.8 282,295.0 288,283.6 294,271.9 300,260.0 306,248.1 312,236.4 318,225.0 324,214.2 330,204.2 336,195.0 342,186.8 348,179.8 354,174.0 360,169.6 366,166.7 372,165.2 378,165.2 384,166.7 390,169.6 396,174.0 402,179.8 408,186.8 414,195.0 420,204.2 426,214.2 432,225.0 438,236.4 444,248.1 450,260.0 456,271.9 462,283.6 468,295.0 474,305.8 480,315.8 486,325.0 492,333.2 498,340.2 504,346.0 510,350.4 516,353.3 522,354.8 528,354.8 534,353.3 540,350.4 546,346.0 552,340.2 558,333.2 564,325.0 570,315.8 576,305.8 582,295.0 588,283.6 594,271.9 600,260.0 606,248.1 612,236.4 618,225.0 624,214.2 630,204.2 636,195.0 642,186.8 648,179.8 654,174.0 660,169.6 666,166.7 672,165.2 678,165.2 684,166.7 690,169.6 696,174.0 702,179.8 708,186.8 714,195.0 720,204.2 726,214.2 732,225.0 738,236.4 744,248.1 750,260.0 756,271.9 762,283.6 768,295.0 774,305.8 780,315.8 786,325.0 792,333.2 798,340.2 804,346.0 810,350.4 816,353.3 822,354.8 828,354.8 834,353.3 840,350.4 846,346.0 852,340.2 858,333.2 864,325.0 870,315.8 876,305.8 882,295.0 888,283.6 894,271.9 900,260.0 906,248.1 912,236.4 918,225.0 924,214.2 930,204.2 936,195.0 942,186.8 948,179.8 954,174.0 960,169.6 966,166.7 972,165.2 978,165.2 984,166.7 990,169.6 996,174.0 1002,179.8 1008,186.8 1014,195.0 1020,204.2 1026,214.2 1032,225.0 1038,236.4 1044,248.1 1050,260.0 1056,271.9 1062,283.6 1068,295.0 1074,305.8 1080,315.8 1086,325.0 1092,333.2 1098,340.2 1104,346.0 1110,350.4 1116,353.3 1122,354.8 1128,354.8 1134,353.3 1140,350.4 1146,346.0 1152,340.2 1158,333.2 1164,325.0 1170,315.8 1176,305.8 1182,295.0 1188,283.6 1194,271.9 1200,260.0 1206,248.1 1212,236.4 1218,225.0 1224,214.2 1230,204.2 1236,195.0 1242,186.8 1248,179.8 1254,174.0 1260,169.6 1266,166.7 1272,165.2 1278,165.2 1284,166.7 1290,169.6 1296,174.0 1302,179.8 1308,186.8 1314,195.0 1320,204.2 1326,214.2 1332,225.0 1338,236.4 1344,248.1 1350,260.0 1356,271.9 1362,283.6 1368,295.0 1374,305.8 1380,315.8 1386,325.0 1392,333.2 1398,340.2"/></g><g stroke="#fff" stroke-width="1.2" opacity=".55"><line x1="0" y1="260.0" x2="0" y2="260.0"/><line x1="26" y1="309.2" x2="26" y2="210.8"/><line x1="52" y1="344.2" x2="52" y2="175.8"/><line x1="78" y1="354.8" x2="78" y2="165.2"/><line x1="104" y1="338.0" x2="104" y2="182.0"/><line x1="130" y1="298.6" x2="130" y2="221.4"/><line x1="156" y1="248.1" x2="156" y2="271.9"/><line x1="182" y1="201.0" x2="182" y2="319.0"/><line x1="208" y1="171.0" x2="208" y2="349.0"/><line x1="234" y1="166.7" x2="234" y2="353.3"/><line x1="260" y1="189.4" x2="260" y2="330.6"/><line x1="286" y1="232.5" x2="286" y2="287.5"/><line x1="312" y1="283.6" x2="312" y2="236.4"/><line x1="338" y1="327.9" x2="338" y2="192.1"/><line x1="364" y1="352.5" x2="364" y2="167.5"/><line x1="390" y1="350.4" x2="390" y2="169.6"/><line x1="416" y1="322.1" x2="416" y2="197.9"/><line x1="442" y1="275.8" x2="442" y2="244.2"/><line x1="468" y1="225.0" x2="468" y2="295.0"/><line x1="494" y1="184.3" x2="494" y2="335.7"/><line x1="520" y1="165.5" x2="520" y2="354.5"/><line x1="546" y1="174.0" x2="546" y2="346.0"/><line x1="572" y1="207.4" x2="572" y2="312.6"/><line x1="598" y1="256.0" x2="598" y2="264.0"/><line x1="624" y1="305.8" x2="624" y2="214.2"/><line x1="650" y1="342.3" x2="650" y2="177.7"/><line x1="676" y1="355.0" x2="676" y2="165.0"/><line x1="702" y1="340.2" x2="702" y2="179.8"/><line x1="728" y1="302.2" x2="728" y2="217.8"/><line x1="754" y1="252.1" x2="754" y2="267.9"/><line x1="780" y1="204.2" x2="780" y2="315.8"/><line x1="806" y1="172.4" x2="806" y2="347.6"/><line x1="832" y1="166.0" x2="832" y2="354.0"/><line x1="858" y1="186.8" x2="858" y2="333.2"/><line x1="884" y1="228.8" x2="884" y2="291.2"/><line x1="910" y1="279.8" x2="910" y2="240.2"/><line x1="936" y1="325.0" x2="936" y2="195.0"/><line x1="962" y1="351.5" x2="962" y2="168.5"/><line x1="988" y1="351.5" x2="988" y2="168.5"/><line x1="1014" y1="325.0" x2="1014" y2="195.0"/><line x1="1040" y1="279.8" x2="1040" y2="240.2"/><line x1="1066" y1="228.8" x2="1066" y2="291.2"/><line x1="1092" y1="186.8" x2="1092" y2="333.2"/><line x1="1118" y1="166.0" x2="1118" y2="354.0"/><line x1="1144" y1="172.4" x2="1144" y2="347.6"/><line x1="1170" y1="204.2" x2="1170" y2="315.8"/><line x1="1196" y1="252.1" x2="1196" y2="267.9"/><line x1="1222" y1="302.2" x2="1222" y2="217.8"/><line x1="1248" y1="340.2" x2="1248" y2="179.8"/><line x1="1274" y1="355.0" x2="1274" y2="165.0"/><line x1="1300" y1="342.3" x2="1300" y2="177.7"/><line x1="1326" y1="305.8" x2="1326" y2="214.2"/><line x1="1352" y1="256.0" x2="1352" y2="264.0"/><line x1="1378" y1="207.4" x2="1378" y2="312.6"/></g></svg>
+			<div class="container">
+				<h1><small>Welcome to</small><span>Bangladesh Society for Bioinformatics</span></h1>
+				<div class="hm-rule"></div>
+				<p class="hm-lead">A community of researchers, educators and students advancing computational biology and genomics across Bangladesh.</p>
+				<div class="hm-btns">
+					<a class="hm-btn" href="{% url 'core:apply' %}">Apply for Membership</a>
+					<a class="hm-btn ghost" href="{% url 'core:about' %}">About the Society</a>
+				</div>
+			</div>
 		</section>
-		<!-- END FEATURES -->
+		<!-- END HOME -->
 
-		<!-- HIRE US -->
-		<div class="hire_us_area section-padding">
-			<div class="container">			
-				<div class="row">					
-					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="row">
-							<div class="col-lg-4 col-sm-6 col-xs-12">
-								<div class="hire_img">
-									<img src="{% static 'img/icon/search.png' %}" class="img-fluid" alt="" />
-								</div>
-							</div><!-- END COL  -->	
-							<div class="col-lg-8 col-sm-6 col-xs-12">
-								<div class="hire_content">
-									<h2>Want to join our community?</h2>
-									<p>Become a member to attend workshops, collaborate on research, and connect with bioinformaticians across Bangladesh and beyond.</p>
-									<a class="btn_one" href="{% url 'core:signup' %}">Become a Member</a>
-								</div>
-							</div><!-- END COL  -->		
-						</div><!-- END ROW -->	
-					</div><!-- END COL  -->					
-				</div><!-- END ROW -->				
-			</div><!--- END CONTAINER -->
-		</div>
-		<!-- END HIRE US -->
+		<!-- QUICK LINKS -->
+		<section class="hm-quick">
+			<div class="container">
+				<div class="row">
+					<div class="col-6 col-lg-3"><a class="hm-tile" href="{% url 'core:constitution' %}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a2 2 0 0 1 2 2v14"/><path d="M4 4v14a2 2 0 0 0 2 2h12"/><path d="M18 20a2 2 0 0 0 2-2v-1h-4v1a2 2 0 0 0 2 2z"/><line x1="8" y1="9" x2="14" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg><div><b>Constitution</b><span>Aims and rules</span></div></a></div>
+					<div class="col-6 col-lg-3"><a class="hm-tile" href="{% url 'core:events' %}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><div><b>Events</b><span>Upcoming programmes</span></div></a></div>
+					<div class="col-6 col-lg-3"><a class="hm-tile" href="{% url 'core:publications' %}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><div><b>Publications</b><span>Reports and notices</span></div></a></div>
+					<div class="col-6 col-lg-3"><a class="hm-tile" href="{% url 'core:news' %}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2z"/><path d="M19 8h1a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2"/><line x1="8" y1="8" x2="15" y2="8"/><line x1="8" y1="12" x2="15" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg><div><b>News</b><span>Latest updates</span></div></a></div>
+				</div>
+			</div>
+		</section>
+
+		<!-- WHAT WE DO -->
+		<section class="hm-work">
+			<div class="container">
+				<div class="hm-head">
+					<span class="hm-eyebrow">Our work</span>
+					<h2>What We Do</h2>
+					<p>The Bangladesh Society for Bioinformatics brings together students, researchers and professionals to advance computational biology and genomics research across the country.</p>
+				</div>
+				<div class="hm-grid">
+					<a class="hm-card" href="{% url 'core:activities' %}">
+						<div class="hm-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg></div>
+						<h4>Research Collaboration</h4>
+						<p>We connect researchers across universities and institutes to collaborate on genomics, proteomics and computational biology projects.</p>
+						<span class="hm-more">Our activities &rarr;</span>
+					</a>
+					<a class="hm-card" href="{% url 'core:events' %}">
+						<div class="hm-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+						<h4>Training &amp; Workshops</h4>
+						<p>Hands-on workshops in sequence analysis, data science and programming for biologists, from beginners to advanced users.</p>
+						<span class="hm-more">See events &rarr;</span>
+					</a>
+					<a class="hm-card" href="{% url 'core:publications' %}">
+						<div class="hm-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+						<h4>Open-Source Tools &amp; Data</h4>
+						<p>We promote open science by sharing bioinformatics tools, pipelines and datasets for the research community in Bangladesh.</p>
+						<span class="hm-more">Publications &rarr;</span>
+					</a>
+					<a class="hm-card" href="{% url 'core:policy_and_advocacy' %}">
+						<div class="hm-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 2 9 22 9"/><line x1="5" y1="9" x2="5" y2="19"/><line x1="10" y1="9" x2="10" y2="19"/><line x1="14" y1="9" x2="14" y2="19"/><line x1="19" y1="9" x2="19" y2="19"/><line x1="2" y1="21" x2="22" y2="21"/></svg></div>
+						<h4>Policy &amp; Advocacy</h4>
+						<p>We advocate for national investment in genomics, biotechnology infrastructure, and bioinformatics education and research funding.</p>
+						<span class="hm-more">Read more &rarr;</span>
+					</a>
+					<a class="hm-card" href="{% url 'core:activities' %}">
+						<div class="hm-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+						<h4>Mentorship &amp; Careers</h4>
+						<p>Mentorship programmes, career talks and connections to academic and industry opportunities for young researchers.</p>
+						<span class="hm-more">Our activities &rarr;</span>
+					</a>
+					<a class="hm-card" href="{% url 'core:events' %}">
+						<div class="hm-ico"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+						<h4>Conferences &amp; Seminars</h4>
+						<p>Seminars, symposiums and annual conferences where members present their work and learn from national and international experts.</p>
+						<span class="hm-more">See events &rarr;</span>
+					</a>
+				</div>
+			</div>
+		</section>
+		<!-- END WHAT WE DO -->
+
+		<!-- JOIN -->
+		<section class="hm-join">
+			<div class="container">
+				<h2>Want to join our community?</h2>
+				<p>Become a member to attend workshops, collaborate on research, and connect with bioinformaticians across Bangladesh and beyond.</p>
+				<a class="hm-btn" href="{% url 'core:apply' %}">Apply for Membership</a>
+			</div>
+		</section>
+		<!-- END JOIN -->
+
 
 
 		<!-- BLOG -->
@@ -219,6 +240,7 @@
 		</section>
 		 END COUNTER-->	
 		
+		{% comment %} Hidden for now. Delete this line and the matching endcomment line below to show "A Note from the Convener" again.
 		<!-- START WHY CHOOSE US -->
 		<section class="why_choose_area section-padding">
 			<div class="container">
@@ -239,8 +261,10 @@
 			</div><!--- END CONTAINER -->		
 		</section>
 		<!-- END WHY CHOOSE US-->
+		{% endcomment %}
 	
 		
+		{% comment %} Hidden until real member quotes are added. Delete this line and the matching endcomment line below to show it again.
 		<!-- TESTIMONIALS -->
 		<div class="testimonial_area section-padding">
 			<div class="container">
@@ -297,37 +321,20 @@
 			</div><!--- END CONTAINER -->
 		</div>
 		<!-- END TESTIMONIALS -->
+		{% endcomment %}
 		
 		
 		<!-- CONTACT -->
 		<div id="contact" class="contact_area section-padding">
 			<div class="container">
 				<div class="section-title text-center">
-					<h2 class="section-title-white">Say Hello, Let’s Start Something new</h2>
-					<p class="section-title-white">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.</p>
+					<h2 class="section-title-white">Get in Touch</h2>
+					<p class="section-title-white">Have a question about the society, membership or events? Send us a message and we will get back to you.</p>
 				</div>				
 				<div class="row">					
 					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 text-center wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
 						<div class="contact">
-							<form id="contact-form" method="post" enctype="multipart/form-data">
-								<div class="row">
-									<div class="form-group col-md-6">
-										<input type="text" name="name" class="form-control" placeholder="Name" required="required">
-									</div>
-									<div class="form-group col-md-6">
-										<input type="email" name="email" class="form-control" placeholder="Email" required="required">
-									</div>
-									<div class="form-group col-md-12">
-										<input type="text" name="subject" class="form-control" placeholder="Subject" required="required">
-									</div>
-									<div class="form-group col-md-12">
-										<textarea rows="6" name="message" class="form-control" placeholder="Type your message that on your mind..." required="required"></textarea>
-									</div>
-									<div class="col-md-12 text-center">
-										<button type="submit" value="Send message" name="submit" id="submitButton" class="contact_btn" title="Submit Your Message!">Send Message</button>
-									</div>
-								</div>
-							</form>
+							{% include 'core/_contact_form.html' %}
 						</div>
 					</div><!-- END COL  -->					
 				</div><!-- END ROW -->				
@@ -335,43 +342,5 @@
 		</div>
 		<!-- END CONTACT -->		
 
-		<!-- START PARTNER LOGO -->
-		<div class="partner-logo section-padding">
-			<div class="container">										
-				<div class="row text-center">
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="single_logo single_logo_bm">
-							<a href="#"><img src="{% static 'img/partner/1.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
-						<div class="single_logo single_logo_bm">
-							<a href="#"><img src="{% static 'img/partner/3.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.4s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/4.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.5s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/5.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-					<div class="col-lg-2 col-sm-4 col-xs-12 no-padding wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.6s" data-wow-offset="0">
-						<div class="single_logo">
-							<a href="#"><img src="{% static 'img/partner/6.png' %}" alt="" class="img-fluid"/></a>
-						</div>						
-					</div><!--- END COL -->
-				</div><!--- END ROW -->
-			</div><!--- END CONTAINER -->	
-		</div>
-		<!-- END PARTNER LOGO -->
 		
 {% endblock %}

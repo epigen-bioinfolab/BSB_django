@@ -39,11 +39,13 @@
 						<li><a href="{% url 'core:constitution' %}" class="nav-link">Constitution</a></li>
 					  </ul>
 					</li>
-					<li class="has-children {% if u == 'members' %}active{% endif %}">
-					  <a href="{% url 'core:members' 'founding-member' %}" class="nav-link">Members</a>
+					<li class="has-children {% if u == 'members' or u == 'apply' %}active{% endif %}">
+					  <a href="{% if member_categories %}{% url 'core:members' member_categories.0.slug %}{% else %}{% url 'core:apply' %}{% endif %}" class="nav-link">Members</a>
 					  <ul class="dropdown">
-						<li><a href="{% url 'core:members' 'founding-member' %}" class="nav-link">Founding Member</a></li>
-						<li><a href="{% url 'core:members' 'executive-member' %}" class="nav-link">Executive Member</a></li>
+						{% for c in member_categories %}
+						<li><a href="{% url 'core:members' c.slug %}" class="nav-link">{{ c.name }}</a></li>
+						{% endfor %}
+						<li><a href="{% url 'core:apply' %}" class="nav-link" style="border-top:1px solid #e3e8ef;font-weight:600">Apply for Membership</a></li>
 					  </ul>
 					</li>
 					<li class="has-children {% if u == 'activities' or u == 'service' or u == 'single_service' or u == 'policy_and_advocacy' %}active{% endif %}">
@@ -57,12 +59,12 @@
 					  </ul>
 					</li>
 					<li class="has-children">
-					  <a href="{% url 'core:news' %}" class="nav-link">Publication</a>
+					  <a href="{% url 'core:publications' %}" class="nav-link">Publication</a>
 					  <ul class="dropdown">
-						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Notice</a></li>
-						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Annual Reports</a></li>
-						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Newsletter</a></li>
-						<li><a href="{% url 'core:blog_single' %}" class="nav-link">Special Publications</a></li>
+						<li><a href="{% url 'core:publication_category' 'notice' %}" class="nav-link">Notice</a></li>
+						<li><a href="{% url 'core:publication_category' 'annual-report' %}" class="nav-link">Annual Reports</a></li>
+						<li><a href="{% url 'core:publication_category' 'newsletter' %}" class="nav-link">Newsletter</a></li>
+						<li><a href="{% url 'core:publication_category' 'special-publication' %}" class="nav-link">Special Publications</a></li>
 					  </ul>
 					</li>
 					<li {% if u == 'news' or u == 'news_detail' %}class="active"{% endif %}>

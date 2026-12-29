@@ -6,8 +6,9 @@ from django.contrib.auth.forms import (AuthenticationForm, PasswordChangeForm,
 from django.contrib.auth.models import User
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
-from .models import (Award, Education, Experience, Profile, ProfessionalMembership,
-                     Publication, ResearchActivity, HANDLE_RE)
+from .models import (Award, ContactMessage, Education, Experience, MembershipApplication,
+                     Profile, ProfessionalMembership, Publication, ResearchActivity,
+                     HANDLE_RE)
 
 
 def _style(fields):
@@ -67,7 +68,11 @@ class SignInForm(AuthenticationForm):
 
 
 class SignUpForm(UserCreationForm):
+    """Only people whose membership application was approved can sign up: they need
+    the email address they applied with and the one-time code we emailed them."""
     email = forms.EmailField(required=True)
+    approval_code = forms.CharField(max_length=30)
+    field_order = ['approval_code', 'email', 'username', 'password1', 'password2']
 
     class Meta:
         model = User
@@ -80,7 +85,9 @@ class SignUpForm(UserCreationForm):
             'email': 'Email address',
             'password1': 'Password',
             'password2': 'Confirm password',
+            'approval_code': 'e.g. BSB-K7MQ-4XRD',
         }
+        self.application = None
         for name, field in self.fields.items():
             field.widget.attrs.update(
                 {'class': 'form-control', 'placeholder': placeholders[name]})
@@ -97,6 +104,22 @@ class SignUpForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError('An account with this email already exists.')
         return email
+
+    def clean(self):
+        cleaned = super().clean()
+        email, code = cleaned.get('email'), cleaned.get('approval_code')
+        if email and code:
+            app = (MembershipApplication.objects
+                   .filter(email__iexact=email, status=MembershipApplication.APPROVED,
+                           user__isnull=True).first())
+            if app is None or not app.code_matches(code):
+                self.add_error(
+                    'approval_code',
+                    'This code does not match that email address, or it has already been '
+                    'used. Please use the email you applied with.')
+            else:
+                self.application = app
+        return cleaned
 
 
 # ------------------------------------------------------------------- settings
@@ -184,3 +207,121 @@ PROFILE_SECTIONS = [
     ('Publications', 'pub', PublicationFormSet),
     ('Awards', 'awd', AwardFormSet),
 ]
+
+
+# ------------------------------------------------------- contact and newsletter
+class ContactForm(forms.ModelForm):
+    """The Contact form. "website" is a hidden trap for spam bots: people never
+    see it, so a filled-in value means a bot and the message is dropped."""
+    website = forms.CharField(required=False)
+
+    class Meta:
+        model = ContactMessage
+        fields = ['name', 'email', 'subject', 'message']
+
+
+class SubscribeForm(forms.Form):
+    email = forms.EmailField(max_length=254)
+
+
+# --------------------------------------------------------- membership application
+class MembershipApplicationForm(forms.ModelForm):
+    """The "Apply for membership" form. Sections are listed in `sections` so the
+    template can draw them in order."""
+    captcha_answer = forms.IntegerField(label='Verification')
+    website = forms.CharField(required=False)       # spam-bot trap, hidden
+
+    sections = [
+        ('Applicant Information', ['full_name', 'phone', 'email']),
+        ('Current Address', ['address_line1', 'address_line2', 'city',
+                             'zip_code', 'state', 'country']),
+        ('Affiliation', ['organization', 'designation']),
+        ('Education Information', ['institution', 'degree']),
+        ('Work Address (optional)', ['work_phone', 'work_email', 'work_city',
+                                     'work_zip_code', 'work_state', 'work_country']),
+        ('Profile Photo and Payment', ['profile_image', 'payment_trx_id', 'payment_proof']),
+    ]
+
+    class Meta:
+        model = MembershipApplication
+        fields = ['membership_type', 'full_name', 'phone', 'email',
+                  'address_line1', 'address_line2', 'city', 'zip_code', 'state', 'country',
+                  'organization', 'designation', 'institution', 'degree',
+                  'work_phone', 'work_email', 'work_city', 'work_zip_code',
+                  'work_state', 'work_country',
+                  'profile_image', 'payment_trx_id', 'payment_proof']
+        widgets = {'membership_type': forms.RadioSelect}
+
+    LABELS = {
+        'full_name': 'Full name', 'phone': 'Phone number', 'email': 'Email',
+        'address_line1': 'Address line 1', 'address_line2': 'Address line 2',
+        'city': 'City', 'zip_code': 'ZIP code', 'state': 'Division / State',
+        'country': 'Country', 'organization': 'Organization', 'designation': 'Designation',
+        'institution': 'Institution', 'degree': 'Highest degree',
+        'work_phone': 'Phone', 'work_email': 'Email', 'work_city': 'City',
+        'work_zip_code': 'ZIP code', 'work_state': 'Division / State',
+        'work_country': 'Country', 'profile_image': 'Profile image',
+        'payment_trx_id': 'Payment transaction ID',
+        'payment_proof': 'Proof of payment (screenshot or PDF)',
+    }
+
+    def __init__(self, *args, expected_answer=None, question='', **kwargs):
+        super().__init__(*args, **kwargs)
+        self.expected_answer = expected_answer
+        self.captcha_question = question
+        self.fields['membership_type'].choices = MembershipApplication.TYPE_CHOICES
+        for name, field in self.fields.items():
+            if name in ('membership_type', 'website'):
+                continue
+            if name in self.LABELS:
+                field.label = self.LABELS[name]
+            css = 'pf-input'
+            if isinstance(field.widget, (forms.FileInput, forms.ClearableFileInput)):
+                css = ''
+            else:
+                field.widget.attrs.setdefault('placeholder', field.label)
+            field.widget.attrs['class'] = css
+        self.fields['email'].help_text = (
+            'Use an email you check often: your sign-up code is sent here.')
+        self.fields['captcha_answer'].widget.attrs.update(
+            {'class': 'pf-input', 'placeholder': 'Your answer', 'autocomplete': 'off'})
+        self.fields['profile_image'].widget.attrs['accept'] = 'image/*'
+        self.fields['payment_proof'].widget.attrs['accept'] = 'image/*,.pdf'
+
+    def section_fields(self):
+        return [(title, [self[n] for n in names]) for title, names in self.sections]
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                'An account with this email already exists. Please sign in instead.')
+        open_ones = MembershipApplication.objects.filter(
+            email__iexact=email,
+            status__in=[MembershipApplication.PENDING, MembershipApplication.APPROVED])
+        if open_ones.exists():
+            raise forms.ValidationError(
+                'An application with this email is already on file. '
+                'Please wait for our email, or contact us.')
+        return email
+
+    def clean_captcha_answer(self):
+        value = self.cleaned_data['captcha_answer']
+        if self.expected_answer is None or value != self.expected_answer:
+            raise forms.ValidationError('That answer is not right. Please try the new question.')
+        return value
+
+    def clean_profile_image(self):
+        f = self.cleaned_data.get('profile_image')
+        if f and f.size > 3 * 1024 * 1024:
+            raise forms.ValidationError('Please upload a photo under 3 MB.')
+        return f
+
+    def clean_payment_proof(self):
+        f = self.cleaned_data.get('payment_proof')
+        if f:
+            if f.size > 5 * 1024 * 1024:
+                raise forms.ValidationError('Please upload a file under 5 MB.')
+            if not f.name.lower().endswith(('.jpg', '.jpeg', '.png', '.webp', '.pdf')):
+                raise forms.ValidationError('Please upload an image (JPG, PNG) or a PDF.')
+        return f

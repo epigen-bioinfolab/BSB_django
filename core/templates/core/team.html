@@ -3,6 +3,27 @@
 
 {% block title %}{{ title }}{% endblock %}
 
+{% block extra_css %}
+<style>
+	.ml-wrap { max-width: 900px; margin: 0 auto; }
+	.ml-count { color:#667085; font-size:14px; margin:0 0 14px; text-align:center; }
+	.ml-table { width:100%; border-collapse:collapse; background:#fff; border:1px solid #dde4ee; border-radius:8px; overflow:hidden; }
+	.ml-table th { background:#0e5ca6; color:#fff; font:500 14px 'Poppins',sans-serif; letter-spacing:.3px; text-align:left; padding:13px 18px; }
+	.ml-table td { padding:13px 18px; border-bottom:1px solid #eef1f6; font-size:15px; color:#3d4657; }
+	.ml-table tr:last-child td { border-bottom:0; }
+	.ml-table tbody tr:nth-child(even) td { background:#f8fafc; }
+	.ml-table td.ml-no { width:56px; color:#98a2b3; }
+	.ml-table a { color:#0e5ca6; font-weight:500; }
+	.ml-table a:hover { color:#ffaa17; }
+	.ml-names { list-style:none; margin:0; padding:0; columns:3 220px; column-gap:30px; }
+	.ml-names li { break-inside:avoid; padding:9px 0 9px 14px; border-bottom:1px solid #eef1f6; border-left:3px solid #ffaa17; margin-bottom:8px; background:#fff; }
+	.ml-names a { color:#1b2032; font-weight:500; }
+	.ml-names a:hover { color:#0e5ca6; }
+	.ml-empty { text-align:center; color:#667085; padding:30px 0; }
+	@media (max-width:575px) { .ml-table th, .ml-table td { padding:11px 12px; } }
+</style>
+{% endblock %}
+
 {% block content %}
 
 		<!-- START SECTION TOP -->
@@ -24,25 +45,35 @@
 			<div class="container">
 				<div class="section-title text-center">
 					<h2>{{ title }}</h2>
-					<p>{{ description }}</p>
+					{% if description %}<p>{{ description }}</p>{% endif %}
 				</div>
-				<div class="row text-center">
-					{% for m in members %}
-					<div class="col-lg-3 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="our-team">
-							<div class="single-team">
-								<a href="{{ m.get_absolute_url }}"><img src="{{ m.photo_url }}" class="img-fluid" alt="{{ m.display_name }}" /></a>
-								<h3><a href="{{ m.get_absolute_url }}">{{ m.display_name }}</a></h3>
-								<p>{{ m.designation }}{% if m.designation and m.institution %}, {% endif %}{{ m.institution }}</p>
-							</div>
-						</div><!--- END OUR TEAM -->
-					</div><!--- END COL -->
-					{% empty %}
-					<div class="col-lg-12 text-center">
-						<p>No members to show yet.</p>
-					</div>
-					{% endfor %}
-				</div><!--- END ROW -->
+				<div class="ml-wrap">
+					{% if members %}
+					{% if category.show_designation %}
+					<table class="ml-table">
+						<thead><tr><th>#</th><th>Name</th><th>Designation</th></tr></thead>
+						<tbody>
+						{% for m in members %}
+						<tr>
+							<td class="ml-no">{{ forloop.counter }}</td>
+							<td><a href="{{ m.get_absolute_url }}">{{ m.display_name }}</a></td>
+							<td>{{ m.list_designation|default:"&mdash;" }}</td>
+						</tr>
+						{% endfor %}
+						</tbody>
+					</table>
+					{% else %}
+					<p class="ml-count">{{ members|length }} member{{ members|length|pluralize }}</p>
+					<ul class="ml-names">
+						{% for m in members %}
+						<li><a href="{{ m.get_absolute_url }}">{{ m.display_name }}</a></li>
+						{% endfor %}
+					</ul>
+					{% endif %}
+					{% else %}
+					<p class="ml-empty">No members to show yet.</p>
+					{% endif %}
+				</div>
 			</div><!--- END CONTAINER -->
 		</section>
 		<!-- END MEMBERS -->
@@ -51,23 +82,14 @@
 		<div class="hire_us_area section-padding">
 			<div class="container">
 				<div class="row">
-					<div class="offset-lg-1 col-lg-10 col-sm-12 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="row">
-							<div class="col-lg-4 col-sm-6 col-xs-12">
-								<div class="hire_img">
-									<img src="{% static 'img/icon/search.png' %}" class="img-fluid" alt="" />
-								</div>
-							</div><!-- END COL  -->
-							<div class="col-lg-8 col-sm-6 col-xs-12">
-								<div class="hire_content">
-									<h2>Want to become a member?</h2>
-									<p>Get in touch with us to learn about membership and how to join the Bangladesh Society for Bioinformatics.</p>
-									<a class="btn_one" href="{% url 'core:contact' %}">Contact us</a>
-								</div>
-							</div><!-- END COL  -->
-						</div><!-- END ROW -->
-					</div><!-- END COL  -->
-				</div><!-- END ROW -->
+					<div class="offset-lg-2 col-lg-8 col-sm-12 col-xs-12 text-center">
+						<div class="hire_content">
+							<h2>Want to become a member?</h2>
+							<p>Apply online. Once your application is approved we email you a code to create your account.</p>
+							<a class="btn_one" href="{% url 'core:apply' %}">Apply for Membership</a>
+						</div>
+					</div>
+				</div>
 			</div><!--- END CONTAINER -->
 		</div>
 		<!-- END JOIN US -->

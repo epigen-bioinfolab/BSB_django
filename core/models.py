@@ -1,4 +1,5 @@
 import re
+import secrets
 
 from django.conf import settings
 from django.core.validators import RegexValidator
@@ -47,6 +48,11 @@ class MemberCategory(models.Model):
         default=0, help_text='Lower numbers appear first in the menu.')
     is_active = models.BooleanField(
         default=True, help_text='Untick to hide the category from the site.')
+    show_designation = models.BooleanField(
+        default=False,
+        help_text='Tick for committees: the page becomes a table of Name and Designation '
+                  '(set each person\'s "Committee position" on their profile). '
+                  'Unticked shows a simple list of names.')
 
     class Meta:
         ordering = ['order', 'name']
@@ -82,6 +88,14 @@ class Profile(models.Model):
                   'It updates by itself when the username changes.')
     full_name = models.CharField(max_length=120, blank=True)
     designation = models.CharField(max_length=120, blank=True)
+    committee_role = models.CharField(
+        'committee position', max_length=120, blank=True,
+        help_text='Set by an admin, e.g. President. Shown in the committee tables '
+                  'instead of the personal designation.')
+    display_order = models.PositiveSmallIntegerField(
+        'list order', default=0,
+        help_text='Set by an admin. Lower numbers come first in the member lists '
+                  '(0 = sorted by name).')
     department = models.CharField(max_length=160, blank=True)
     institution = models.CharField(max_length=160, blank=True)
     bio = models.TextField('short biography', blank=True)
@@ -107,7 +121,7 @@ class Profile(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ['full_name', 'user__username']
+        ordering = ['display_order', 'full_name', 'user__username']
 
     def __str__(self):
         return self.display_name
@@ -135,6 +149,11 @@ class Profile(models.Model):
     @property
     def display_name(self):
         return self.full_name or self.user.get_username()
+
+    @property
+    def list_designation(self):
+        """What the committee tables show in the Designation column."""
+        return self.committee_role or self.designation
 
     @property
     def photo_url(self):
@@ -253,6 +272,300 @@ class Post(models.Model):
         if self.image:
             return self.image.url
         return static('img/blog/1.jpg')
+
+
+# ------------------------------------------------------------------ publications
+class SitePublication(models.Model):
+    """A notice, annual report, newsletter or special publication shown on the
+    Publication pages. (Not the same as Publication above, which is a line on a
+    member's own profile.)"""
+    NOTICE, ANNUAL_REPORT, NEWSLETTER, SPECIAL = (
+        'notice', 'annual-report', 'newsletter', 'special-publication')
+    CATEGORY_CHOICES = [
+        (NOTICE, 'Notice'),
+        (ANNUAL_REPORT, 'Annual Report'),
+        (NEWSLETTER, 'Newsletter'),
+        (SPECIAL, 'Special Publication'),
+    ]
+    # Plural names for page headings.
+    CATEGORY_PLURALS = {
+        NOTICE: 'Notices',
+        ANNUAL_REPORT: 'Annual Reports',
+        NEWSLETTER: 'Newsletters',
+        SPECIAL: 'Special Publications',
+    }
+
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(
+        max_length=200, unique=True,
+        help_text='Used in the web address, e.g. "annual-report-2026" gives '
+                  '/publications/annual-report-2026/.')
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES)
+    summary = models.CharField(
+        max_length=300, blank=True, help_text='Short text shown on the list.')
+    body = models.TextField(
+        blank=True, help_text='Optional. The full text shown on the publication page.')
+    file = models.FileField(
+        upload_to='publications/', blank=True,
+        help_text='Optional. A PDF or other file visitors can download.')
+    cover = models.ImageField(
+        upload_to='publications/covers/', blank=True,
+        help_text='Optional cover or preview image.')
+    published_at = models.DateTimeField(
+        default=timezone.now,
+        help_text='Set a future date to schedule the publication.')
+    is_published = models.BooleanField(default=True)
+
+    objects = PostQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['-published_at']
+        verbose_name = 'publication'
+        verbose_name_plural = 'publications'
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse('core:publication_detail', args=[self.slug])
+
+    @property
+    def category_label(self):
+        return self.get_category_display()
+
+    @property
+    def image_url(self):
+        if self.cover:
+            return self.cover.url
+        return static('img/blog/1.jpg')
+
+
+# ------------------------------------------------------------------------ events
+class EventQuerySet(models.QuerySet):
+    def published(self):
+        return self.filter(is_published=True)
+
+    def upcoming(self):
+        """Not finished yet: ends in the future, or (no end time) starts in the future."""
+        now = timezone.now()
+        return self.published().filter(
+            models.Q(ends_at__gte=now) | models.Q(ends_at__isnull=True, starts_at__gte=now))
+
+    def past(self):
+        upcoming_ids = self.upcoming().values('pk')
+        return self.published().exclude(pk__in=upcoming_ids)
+
+
+class Event(models.Model):
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(
+        max_length=200, unique=True,
+        help_text='Used in the web address, e.g. "agm-2027" gives /events/agm-2027/.')
+    summary = models.CharField(
+        max_length=300, blank=True, help_text='Short text shown on the events list.')
+    body = models.TextField(
+        blank=True, help_text='Optional. The full description shown on the event page.')
+    image = models.ImageField(upload_to='events/', blank=True)
+    venue = models.CharField(max_length=200, blank=True)
+    starts_at = models.DateTimeField(help_text='Date and time the event starts.')
+    ends_at = models.DateTimeField(
+        null=True, blank=True, help_text='Optional. Leave empty for a single-time event.')
+    registration_link = models.URLField(
+        blank=True, help_text='Optional. Shows a "Register" button on the event page.')
+    is_published = models.BooleanField(
+        default=True, help_text='Untick to hide the event from the site.')
+
+    objects = EventQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['-starts_at']
+
+    def __str__(self):
+        return self.title
+
+    def get_absolute_url(self):
+        return reverse('core:event_detail', args=[self.slug])
+
+    @property
+    def image_url(self):
+        if self.image:
+            return self.image.url
+        return static('img/activities/1.jpeg')
+
+    @property
+    def is_upcoming(self):
+        now = timezone.now()
+        end = self.ends_at or self.starts_at
+        return end >= now
+
+    @property
+    def date_display(self):
+        """e.g. "15 March 2027, 10:00 AM" or "15 March 2027 - 17 March 2027"."""
+        start = timezone.localtime(self.starts_at)
+        text = start.strftime('%d %B %Y').lstrip('0')
+        if self.ends_at:
+            end = timezone.localtime(self.ends_at)
+            if end.date() != start.date():
+                return f"{text} - {end.strftime('%d %B %Y').lstrip('0')}"
+        has_time = not (start.hour == 0 and start.minute == 0)
+        if has_time:
+            text += ', ' + start.strftime('%I:%M %p').lstrip('0')
+        return text
+
+
+# ------------------------------------------------------ membership applications
+SIGNUP_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'      # no 0/O, 1/I/L
+
+
+def make_signup_code():
+    """Random one-time code such as BSB-K7MQ-4XRD."""
+    chars = ''.join(secrets.choice(SIGNUP_CODE_ALPHABET) for _ in range(8))
+    return f'BSB-{chars[:4]}-{chars[4:]}'
+
+
+def normalize_code(value):
+    return re.sub(r'[^A-Za-z0-9]', '', value or '').upper()
+
+
+class MembershipApplication(models.Model):
+    """The Apply for membership form. An admin approves it; approval creates a
+    one-time sign-up code that is emailed to the applicant."""
+    LIFE, GENERAL, STUDENT = 'life', 'general', 'student'
+    TYPE_CHOICES = [
+        (LIFE, 'Life Member'),
+        (GENERAL, 'General Member (Professional)'),
+        (STUDENT, 'General Member (Student)'),
+    ]
+    # Fees follow Article IV of the constitution. Edit here if the committee changes them.
+    FEES = {
+        LIFE: 'Tk. 5,000 (one time)',
+        GENERAL: 'Tk. 500 per year + Tk. 200 admission fee',
+        STUDENT: 'Tk. 200 per year + Tk. 200 admission fee',
+    }
+    # Which member category a new member is placed in (see Member categories in the admin).
+    CATEGORY_SLUGS = {
+        LIFE: 'life-member',
+        GENERAL: 'general-member',
+        STUDENT: 'general-member-student',
+    }
+    DEGREE_CHOICES = [
+        ('Bachelor', 'Bachelor (B.Sc.)'),
+        ('Masters', 'Masters (M.Sc.)'),
+        ('M.Phil.', 'M.Phil.'),
+        ('Ph.D.', 'Ph.D.'),
+        ('Other', 'Other'),
+    ]
+    PENDING, APPROVED, REJECTED = 'pending', 'approved', 'rejected'
+    STATUS_CHOICES = [(PENDING, 'Pending'), (APPROVED, 'Approved'), (REJECTED, 'Rejected')]
+
+    membership_type = models.CharField(max_length=10, choices=TYPE_CHOICES)
+
+    # Applicant
+    full_name = models.CharField(max_length=120)
+    phone = models.CharField(max_length=30)
+    email = models.EmailField()
+
+    # Current address
+    address_line1 = models.CharField('address line 1', max_length=160)
+    address_line2 = models.CharField('address line 2', max_length=160, blank=True)
+    city = models.CharField(max_length=80)
+    zip_code = models.CharField('ZIP code', max_length=20, blank=True)
+    state = models.CharField('division / state', max_length=80, blank=True)
+    country = models.CharField(max_length=80, default='Bangladesh')
+
+    # Affiliation and education
+    organization = models.CharField(max_length=160)
+    designation = models.CharField(max_length=120)
+    institution = models.CharField(max_length=160)
+    degree = models.CharField(max_length=20, choices=DEGREE_CHOICES)
+
+    # Work address (optional)
+    work_phone = models.CharField(max_length=30, blank=True)
+    work_email = models.EmailField(blank=True)
+    work_city = models.CharField(max_length=80, blank=True)
+    work_zip_code = models.CharField('work ZIP code', max_length=20, blank=True)
+    work_state = models.CharField('work division / state', max_length=80, blank=True)
+    work_country = models.CharField(max_length=80, blank=True)
+
+    profile_image = models.ImageField(upload_to='applications/photos/', blank=True)
+    payment_trx_id = models.CharField(
+        'payment transaction ID', max_length=80, blank=True,
+        help_text='bKash / bank transaction ID given by the applicant.')
+    payment_proof = models.FileField(
+        'proof of payment', upload_to='applications/payments/', blank=True)
+
+    # Review
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    admin_note = models.TextField(blank=True, help_text='Private note, never shown to the applicant.')
+    signup_code = models.CharField(
+        max_length=20, blank=True, editable=False,
+        help_text='Made when you approve. The applicant needs it to create an account.')
+    approved_at = models.DateTimeField(null=True, blank=True, editable=False)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, blank=True, editable=False,
+        on_delete=models.SET_NULL, related_name='membership_application',
+        help_text='Filled in when the applicant creates their account.')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'membership application'
+
+    def __str__(self):
+        return f'{self.full_name} ({self.get_membership_type_display()})'
+
+    @property
+    def fee_text(self):
+        return self.FEES.get(self.membership_type, '')
+
+    @property
+    def code_used(self):
+        return self.user_id is not None
+
+    def code_matches(self, value):
+        return bool(self.signup_code) and normalize_code(value) == normalize_code(self.signup_code)
+
+    def approve(self):
+        """Mark approved and make the sign-up code (kept if one already exists)."""
+        if not self.signup_code:
+            self.signup_code = make_signup_code()
+        self.status = self.APPROVED
+        self.approved_at = timezone.now()
+        self.save(update_fields=['status', 'signup_code', 'approved_at'])
+        return self.signup_code
+
+
+# ------------------------------------------------------- contact and newsletter
+class ContactMessage(models.Model):
+    """A message sent through the Contact form. Read it in the admin."""
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    subject = models.CharField(max_length=200)
+    message = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_handled = models.BooleanField(
+        'handled', default=False, help_text='Tick once you have replied.')
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'contact message'
+
+    def __str__(self):
+        return f'{self.subject} ({self.name})'
+
+
+class Subscriber(models.Model):
+    """An email address signed up through the newsletter box in the footer."""
+    email = models.EmailField(unique=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(
+        default=True, help_text='Untick to stop sending to this address.')
+
+    class Meta:
+        ordering = ['-subscribed_at']
+
+    def __str__(self):
+        return self.email
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)

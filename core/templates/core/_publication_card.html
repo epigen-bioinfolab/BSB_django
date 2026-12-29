@@ -1,0 +1,13 @@
+<div class="home_single_blog">
+	<a href="{% url 'core:publication_detail' item.slug %}"><img src="{{ item.image_url }}" class="img-fluid" alt="{{ item.title }}" /></a>
+	<div class="home_blog_content">
+		<div class="blog_title_info">
+			<h2><a href="{% url 'core:publication_detail' item.slug %}">{{ item.title }}</a></h2>
+			<span>{{ item.published_at|date:"F d, Y" }}</span>
+			<span>{{ item.category_label }}</span>
+		</div>
+		{% if item.summary %}<p>{{ item.summary|truncatewords:25 }}</p>{% endif %}
+		<a class="home_b_btn" href="{% url 'core:publication_detail' item.slug %}">Read More</a>
+		{% if item.file %}<a class="home_b_btn" href="{{ item.file.url }}" target="_blank" rel="noopener">Download</a>{% endif %}
+	</div>
+</div>

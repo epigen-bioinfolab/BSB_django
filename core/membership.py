@@ -1,0 +1,54 @@
+"""Membership approval: the sign-up code, the email, and filling the new member's profile."""
+from django.core.mail import send_mail
+from django.urls import reverse
+
+from .models import Education, MemberCategory, MembershipApplication, Profile
+
+
+def approval_email_text(app, signup_url):
+    return (
+        f'Dear {app.full_name},\n\n'
+        'Your application to join the Bangladesh Society for Bioinformatics has been approved.\n\n'
+        'To create your account, open the page below and enter this email address '
+        'together with your sign-up code:\n\n'
+        f'  Page: {signup_url}\n'
+        f'  Sign-up code: {app.signup_code}\n\n'
+        'The code can be used once. If you did not apply, please ignore this email.\n\n'
+        'Bangladesh Society for Bioinformatics\n'
+    )
+
+
+def send_signup_code(app, request):
+    """Email the code. Returns True if the mail system accepted it."""
+    signup_url = request.build_absolute_uri(reverse('core:signup'))
+    try:
+        send_mail(
+            'Your BSB membership has been approved',
+            approval_email_text(app, signup_url),
+            None,                       # DEFAULT_FROM_EMAIL
+            [app.email],
+        )
+    except Exception:                   # mail server down or not set up yet
+        return False
+    return True
+
+
+def fill_profile_from_application(app, user):
+    """Create the member's profile from their application, and use up the code."""
+    profile, _ = Profile.objects.get_or_create(user=user)
+    profile.full_name = app.full_name
+    profile.designation = app.designation
+    profile.institution = app.organization
+    profile.phone = app.phone
+    profile.status = Profile.APPROVED          # already vetted when the application was approved
+    slug = MembershipApplication.CATEGORY_SLUGS.get(app.membership_type)
+    profile.category = MemberCategory.objects.filter(slug=slug).first()
+    if app.profile_image and not profile.photo:
+        profile.photo = app.profile_image.name
+    profile.save()
+    if app.institution and not profile.education_set.exists():
+        Education.objects.create(
+            profile=profile, degree=app.get_degree_display(), institute=app.institution)
+    app.user = user
+    app.save(update_fields=['user'])
+    return profile

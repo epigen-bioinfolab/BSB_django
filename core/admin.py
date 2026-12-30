@@ -2,11 +2,17 @@ from django.contrib import admin
 
 import csv
 
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import HttpResponse
+from django.shortcuts import redirect
+from django.template.response import TemplateResponse
+from django.urls import path, reverse
 
 from django.contrib import messages
 
 from .membership import FAILED, NOT_CONFIGURED, SENT, send_signup_code
+from .name_import import NameImportError, clean_name, names_from_text, read_upload
 from .models import (Award, ContactMessage, Education, Event, Experience,
                      ExecutiveMember, FoundingMember, MemberCategory,
                      MembershipApplication, Post, Profile, ProfessionalMembership,
@@ -230,7 +236,8 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
 
 
 class _CommitteeAdmin(admin.ModelAdmin):
-    """Typed-in page lines. Drag the rows (or type numbers) to set the order."""
+    """Typed-in page lines. Drag the rows (or type numbers) to set the order.
+    "Import names" adds many people at once from a file or pasted list."""
     list_display = ('name', 'designation', 'account', 'order', 'is_active')
     list_editable = ('order', 'is_active')
     list_display_links = ('name',)
@@ -238,6 +245,7 @@ class _CommitteeAdmin(admin.ModelAdmin):
     autocomplete_fields = ('user',)
     ordering = ('order', 'id')
     list_per_page = 200
+    change_list_template = 'admin/core/committee_change_list.html'
 
     class Media:
         js = ('js/admin_reorder.js',)
@@ -245,6 +253,85 @@ class _CommitteeAdmin(admin.ModelAdmin):
     @admin.display(description='Account')
     def account(self, obj):
         return obj.user.get_username() if obj.user_id else '\u2014'
+
+    # ---- bulk import of names
+    def _import_url_name(self):
+        return f'admin:{self.model._meta.app_label}_{self.model._meta.model_name}_import'
+
+    def get_urls(self):
+        info = f'{self.model._meta.app_label}_{self.model._meta.model_name}'
+        return [path('import-names/', self.admin_site.admin_view(self.import_names),
+                     name=f'{info}_import')] + super().get_urls()
+
+    def _import_page(self, request, **extra):
+        context = {
+            **self.admin_site.each_context(request),
+            'opts': self.model._meta,
+            'title': 'Import names',
+            'designation': request.POST.get('designation', 'NA') if request.method == 'POST' else 'NA',
+            'placeholder_count': self.model.objects.filter(name__iexact='[Full Name]').count(),
+            'current_count': self.model.objects.count(),
+            **extra,
+        }
+        return TemplateResponse(request, 'admin/core/import_names.html', context)
+
+    def import_names(self, request):
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        if request.method != 'POST':
+            return self._import_page(request, step='form')
+
+        step = request.POST.get('step')
+        if step == 'parse':
+            blocks = []
+            try:
+                upload = request.FILES.get('file')
+                if upload:
+                    blocks += read_upload(upload)
+                pasted = request.POST.get('pasted', '').strip()
+                if pasted:
+                    names = names_from_text(pasted)
+                    if names:
+                        blocks.append(('Pasted names', names))
+                if not blocks:
+                    raise NameImportError('Choose a file or paste some names first.')
+            except NameImportError as exc:
+                messages.error(request, str(exc))
+                return self._import_page(request, step='form')
+            return self._import_page(request, step='preview', blocks=[
+                {'index': i, 'label': label, 'count': len(names), 'text': '\n'.join(names)}
+                for i, (label, names) in enumerate(blocks)])
+
+        if step == 'confirm':
+            designation = request.POST.get('designation', '').strip()[:160]
+            wanted = []
+            for i in range(int(request.POST.get('count') or 0)):
+                if request.POST.get(f'use_{i}'):
+                    wanted += [clean_name(line)
+                               for line in request.POST.get(f'names_{i}', '').splitlines()]
+            wanted = [n for n in wanted if len(n) >= 2][:1000]
+            with transaction.atomic():
+                removed = 0
+                if request.POST.get('remove_placeholders'):
+                    removed = self.model.objects.filter(name__iexact='[Full Name]').delete()[0]
+                existing = {n.casefold() for n in self.model.objects.values_list('name', flat=True)}
+                added = skipped = 0
+                for name in wanted:
+                    if name.casefold() in existing:
+                        skipped += 1
+                        continue
+                    existing.add(name.casefold())
+                    self.model(name=name, designation=designation).save()
+                    added += 1
+            text = f'Added {added} name(s).'
+            if skipped:
+                text += f' {skipped} already on the list were skipped.'
+            if removed:
+                text += f' Removed {removed} placeholder line(s).'
+            messages.success(request, text)
+            return redirect(reverse(f'admin:{self.model._meta.app_label}_'
+                                    f'{self.model._meta.model_name}_changelist'))
+        return redirect(reverse(self._import_url_name()))
 
 
 @admin.register(FoundingMember)

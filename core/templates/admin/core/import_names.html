@@ -1,0 +1,75 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+  &rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+  &rsaquo; Import names
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+{% if step == 'preview' %}
+  <p>Check the names below. You can edit a list, delete lines you do not want, or untick a whole list.
+  Nothing is saved until you click <strong>Add these names</strong>.</p>
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="step" value="confirm">
+    <input type="hidden" name="count" value="{{ blocks|length }}">
+    <input type="hidden" name="designation" value="{{ designation }}">
+    {% for b in blocks %}
+    <fieldset class="module aligned">
+      <h2>{{ b.label }} &mdash; {{ b.count }} name{{ b.count|pluralize }}</h2>
+      <div class="form-row">
+        <label><input type="checkbox" name="use_{{ b.index }}" checked> Add this list</label>
+        <textarea name="names_{{ b.index }}" rows="{% if b.count > 15 %}15{% else %}{{ b.count|add:2 }}{% endif %}" cols="70" style="width:100%;max-width:640px">{{ b.text }}</textarea>
+        <div class="help">One name per line.</div>
+      </div>
+    </fieldset>
+    {% endfor %}
+    <fieldset class="module aligned">
+      <div class="form-row">
+        <p>Designation for everyone: <strong>{{ designation|default:"(none)" }}</strong>.
+        Names already on the list are skipped, so nobody is added twice.</p>
+        {% if placeholder_count %}
+        <label><input type="checkbox" name="remove_placeholders" checked>
+          Remove the {{ placeholder_count }} placeholder line{{ placeholder_count|pluralize }} named &ldquo;[Full Name]&rdquo;</label>
+        {% endif %}
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" value="Add these names" class="default">
+      <a href="{% url opts|admin_urlname:'import' %}" class="closelink">Start again</a>
+    </div>
+  </form>
+{% else %}
+  <p>Add many people at once. Upload a spreadsheet or paste a list of names.
+  Only the names are read; phone numbers, emails and addresses in the file are ignored, and the file is not kept.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <input type="hidden" name="step" value="parse">
+    <fieldset class="module aligned">
+      <div class="form-row">
+        <label for="id_file">Spreadsheet or file:</label>
+        <input type="file" name="file" id="id_file" accept=".xls,.xlsx,.csv,.tsv,.txt">
+        <div class="help">Excel (.xls, .xlsx), .csv or .txt. If the sheet has a &ldquo;Name&rdquo; column, that column is used; otherwise the first column.</div>
+      </div>
+      <div class="form-row">
+        <label for="id_pasted">&hellip;or paste names:</label>
+        <textarea name="pasted" id="id_pasted" rows="8" cols="60" placeholder="One name per line"></textarea>
+      </div>
+      <div class="form-row">
+        <label for="id_designation">Designation for everyone:</label>
+        <input type="text" name="designation" id="id_designation" value="{{ designation }}" maxlength="160">
+        <div class="help">Used for every imported name. You can change individual designations afterwards.</div>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" value="Show preview" class="default">
+      <a href="{% url opts|admin_urlname:'changelist' %}" class="closelink">Cancel</a>
+    </div>
+  </form>
+{% endif %}
+</div>
+{% endblock %}

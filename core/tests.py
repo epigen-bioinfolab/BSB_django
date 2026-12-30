@@ -584,3 +584,143 @@ class BrokenMailBackend(BaseEmailBackend):
     """Stands in for a mail server that refuses the login."""
     def send_messages(self, email_messages):
         raise OSError('Authentication failed')
+
+
+# ============================================================ bulk import of names
+import io
+
+from django.core.files.uploadedfile import SimpleUploadedFile as Upload
+
+from . import name_import
+
+
+def make_xlsx(sheets):
+    import openpyxl
+    wb = openpyxl.Workbook()
+    wb.remove(wb.active)
+    for title, rows in sheets:
+        ws = wb.create_sheet(title)
+        for row in rows:
+            ws.append(row)
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+RECORD_ROWS = [
+    ['Bangladesh Society of Bioinformatics'], ['The Life Members'], [],
+    ['Member ID', 'Name and address', 'Contact number', 'E mail address', 'Date admitted'],
+    ['LM1', 'Dr Syed Qadri', '01713000000', 'q@example.com', '2009-06-27'],
+    [None, 'Professor, Dept of BMB, DU'],
+    ['LM2', 'Dr Abdur Sikder', '01924000000'],
+    [None, 'Visiting Scientist'], [None, 'Centre of Excellence, DU'],
+    ['LM3', 'Dr Zeba Seraj'],
+]
+
+
+class NameReaderTests(TestCase):
+    def test_pasted_lines_are_cleaned(self):
+        self.assertEqual(
+            name_import.names_from_text('1. Dr Rahim\n2) Karima Begum\n\nNameer Hasan\n  Sadia   Islam  \nkarima begum'),
+            ['Dr Rahim', 'Karima Begum', 'Nameer Hasan', 'Sadia Islam'])
+
+    def test_membership_record_layout_skips_address_lines(self):
+        data = make_xlsx([('LM', RECORD_ROWS)])
+        blocks = name_import.read_upload(Upload('record.xlsx', data))
+        self.assertEqual(blocks, [('LM', ['Dr Syed Qadri', 'Dr Abdur Sikder', 'Dr Zeba Seraj'])])
+
+    def test_every_sheet_is_read_and_empty_ones_dropped(self):
+        data = make_xlsx([('A', RECORD_ROWS), ('Empty', [[], []]), ('B', [['Name'], ['Nasir Uddin']])])
+        blocks = name_import.read_upload(Upload('m.xlsx', data))
+        self.assertEqual([label for label, _ in blocks], ['A', 'B'])
+        self.assertEqual(blocks[1][1], ['Nasir Uddin'])
+
+    def test_csv_with_header_and_without(self):
+        with_header = Upload('a.csv', b'Serial,Full Name,Phone\n1,Rahim Uddin,017\n2,Karima Begum,018\n')
+        self.assertEqual(name_import.read_upload(with_header)[0][1], ['Rahim Uddin', 'Karima Begum'])
+        plain = Upload('b.csv', b'Rahim Uddin\nKarima Begum\n')
+        self.assertEqual(name_import.read_upload(plain)[0][1], ['Rahim Uddin', 'Karima Begum'])
+
+    def test_bad_files_give_clear_errors(self):
+        with self.assertRaises(name_import.NameImportError):
+            name_import.read_upload(Upload('x.exe', b'abc'))
+        with self.assertRaises(name_import.NameImportError):
+            name_import.read_upload(Upload('x.csv', b'\n\n'))
+        with self.assertRaises(name_import.NameImportError):
+            name_import.read_upload(Upload('x.xlsx', b'not really excel'))
+
+    def test_phone_numbers_and_emails_are_never_taken(self):
+        data = make_xlsx([('LM', RECORD_ROWS)])
+        names = name_import.read_upload(Upload('r.xlsx', data))[0][1]
+        text = ' '.join(names)
+        self.assertNotIn('0171', text)
+        self.assertNotIn('@', text)
+
+
+class ImportNamesAdminTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser('boss', 'boss@example.com', 'pw-12345-xyz')
+        self.client.force_login(self.admin)
+        self.url = reverse('admin:core_executivemember_import')
+
+    def parse(self, **data):
+        data.setdefault('step', 'parse')
+        data.setdefault('designation', 'NA')
+        return self.client.post(self.url, data)
+
+    def test_button_and_form_are_there(self):
+        r = self.client.get(reverse('admin:core_executivemember_changelist'))
+        self.assertContains(r, 'Import names')
+        self.assertContains(self.client.get(self.url), 'Show preview')
+
+    def test_only_admins_can_open_it(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(self.url).status_code, 302)
+
+    def test_paste_preview_then_add_everyone_with_designation_na(self):
+        r = self.parse(pasted='Dr Rahim\nKarima Begum\nSadia Islam')
+        self.assertContains(r, 'Add these names')
+        self.assertContains(r, 'Dr Rahim')
+        self.assertEqual(CommitteeMember.objects.filter(name='Dr Rahim').count(), 0)   # preview only
+        r = self.client.post(self.url, {
+            'step': 'confirm', 'count': 1, 'designation': 'NA', 'use_0': 'on',
+            'names_0': 'Dr Rahim\nKarima Begum\nSadia Islam', 'remove_placeholders': 'on'})
+        self.assertEqual(r.status_code, 302)
+        people = CommitteeMember.objects.filter(group='executive')
+        self.assertEqual([p.name for p in people.order_by('order')],
+                         ['Dr Rahim', 'Karima Begum', 'Sadia Islam'])      # placeholders gone
+        self.assertEqual({p.designation for p in people}, {'NA'})
+        page = self.client.get('/members/executive-committee/')
+        self.assertContains(page, 'Karima Begum')
+
+    def test_new_names_go_to_the_end_and_duplicates_are_skipped(self):
+        CommitteeMember.objects.filter(group='executive').delete()
+        first = CommitteeMember.objects.create(group='executive', name='Dr Rahim', designation='President')
+        self.client.post(self.url, {'step': 'confirm', 'count': 1, 'designation': 'NA', 'use_0': 'on',
+                                    'names_0': 'dr rahim\nNew Person\nNew Person'})
+        names = list(CommitteeMember.objects.filter(group='executive').order_by('order')
+                     .values_list('name', 'designation'))
+        self.assertEqual(names, [('Dr Rahim', 'President'), ('New Person', 'NA')])
+
+    def test_unticked_list_is_not_added(self):
+        self.client.post(self.url, {'step': 'confirm', 'count': 2, 'designation': 'NA',
+                                    'use_1': 'on', 'names_0': 'Skip Me', 'names_1': 'Keep Me'})
+        self.assertFalse(CommitteeMember.objects.filter(name='Skip Me').exists())
+        self.assertTrue(CommitteeMember.objects.filter(name='Keep Me', group='executive').exists())
+
+    def test_upload_spreadsheet_shows_one_list_per_sheet(self):
+        data = make_xlsx([('LM', RECORD_ROWS), ('FM', [['Name'], ['Nasir Uddin']])])
+        r = self.parse(file=Upload('record.xlsx', data))
+        self.assertContains(r, 'LM &mdash; 3 names')
+        self.assertContains(r, 'FM &mdash; 1 name')
+        self.assertNotContains(r, 'Visiting Scientist')
+
+    def test_empty_submission_shows_an_error(self):
+        r = self.parse()
+        self.assertContains(r, 'Choose a file or paste some names')
+
+    def test_founding_section_can_import_too(self):
+        url = reverse('admin:core_foundingmember_import')
+        self.client.post(url, {'step': 'confirm', 'count': 1, 'designation': 'NA', 'use_0': 'on',
+                               'names_0': 'Founder One'})
+        self.assertEqual(CommitteeMember.objects.get(name='Founder One').group, 'founding')

@@ -47,6 +47,32 @@
 					<h2>{{ title }}</h2>
 					{% if description %}<p>{{ description }}</p>{% endif %}
 				</div>
+				{% if category.static_group == 'founding' %}
+					{% if entries %}
+					{% include 'core/_founding_cards.html' with people=entries %}
+					{% else %}
+					<p class="ml-empty">To be announced.</p>
+					{% endif %}
+				{% elif category.static_group == 'executive' %}
+				<div class="ml-wrap">
+					{% if entries %}
+					<table class="ml-table">
+						<thead><tr><th>#</th><th>Name</th><th>Designation</th></tr></thead>
+						<tbody>
+						{% for e in entries %}
+						<tr>
+							<td class="ml-no">{{ forloop.counter }}</td>
+							<td>{% if e.profile_url %}<a href="{{ e.profile_url }}">{{ e.name }}</a>{% else %}{{ e.name }}{% endif %}</td>
+							<td>{{ e.designation|default:"&mdash;" }}</td>
+						</tr>
+						{% endfor %}
+						</tbody>
+					</table>
+					{% else %}
+					<p class="ml-empty">To be announced.</p>
+					{% endif %}
+				</div>
+				{% else %}
 				<div class="ml-wrap">
 					{% if members %}
 					{% if category.show_designation %}
@@ -74,24 +100,10 @@
 					<p class="ml-empty">No members to show yet.</p>
 					{% endif %}
 				</div>
+				{% endif %}
 			</div><!--- END CONTAINER -->
 		</section>
 		<!-- END MEMBERS -->
 
-		<!-- JOIN US -->
-		<div class="hire_us_area section-padding">
-			<div class="container">
-				<div class="row">
-					<div class="offset-lg-2 col-lg-8 col-sm-12 col-xs-12 text-center">
-						<div class="hire_content">
-							<h2>Want to become a member?</h2>
-							<p>Apply online. Once your application is approved we email you a code to create your account.</p>
-							<a class="btn_one" href="{% url 'core:apply' %}">Apply for Membership</a>
-						</div>
-					</div>
-				</div>
-			</div><!--- END CONTAINER -->
-		</div>
-		<!-- END JOIN US -->
 
 {% endblock %}

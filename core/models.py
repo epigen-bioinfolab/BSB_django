@@ -53,6 +53,16 @@ class MemberCategory(models.Model):
         help_text='Tick for committees: the page becomes a table of Name and Designation '
                   '(set each person\'s "Committee position" on their profile). '
                   'Unticked shows a simple list of names.')
+    STATIC_NONE, STATIC_FOUNDING, STATIC_EXECUTIVE = '', 'founding', 'executive'
+    STATIC_CHOICES = [
+        (STATIC_NONE, 'Automatic: list the members whose profile is in this category'),
+        (STATIC_FOUNDING, 'Typed in: Founding members (cards with photos)'),
+        (STATIC_EXECUTIVE, 'Typed in: Executive committee (Name and Designation table)'),
+    ]
+    static_group = models.CharField(
+        'page content', max_length=10, choices=STATIC_CHOICES, blank=True, default='',
+        help_text='"Typed in" pages show the entries you add under Founding members or '
+                  'Executive committee in the admin, not member profiles.')
 
     class Meta:
         ordering = ['order', 'name']
@@ -411,6 +421,95 @@ class Event(models.Model):
         if has_time:
             text += ', ' + start.strftime('%I:%M %p').lstrip('0')
         return text
+
+
+# ------------------------------------------------- typed-in committee pages
+class CommitteeMember(models.Model):
+    """One line on the Founding members or Executive committee page, typed in
+    by an admin. The person does not need an account; if they have one, pick it
+    and the name becomes a link to their profile."""
+    FOUNDING, EXECUTIVE = 'founding', 'executive'
+    GROUP_CHOICES = [(FOUNDING, 'Founding member'), (EXECUTIVE, 'Executive committee')]
+
+    group = models.CharField(max_length=10, choices=GROUP_CHOICES, db_index=True)
+    name = models.CharField(max_length=160)
+    designation = models.CharField(max_length=160, blank=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='committee_entries', verbose_name='account (optional)',
+        help_text='If this person has an account, choose their username: the name then '
+                  'links to their profile. Leave empty otherwise.')
+    photo = models.ImageField(
+        upload_to='committee/', blank=True,
+        help_text='Optional. A placeholder picture is shown until you add one.')
+    order = models.PositiveIntegerField(
+        default=0, help_text='Lower numbers come first. You can also drag rows in the list.')
+    is_active = models.BooleanField(
+        'shown', default=True, help_text='Untick to hide this person from the page.')
+
+    class Meta:
+        ordering = ['group', 'order', 'id']
+
+    def __str__(self):
+        return f'{self.name} ({self.designation})' if self.designation else self.name
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.order:         # new entries go to the end
+            last = (CommitteeMember.objects.filter(group=self.group)
+                    .aggregate(m=models.Max('order'))['m'] or 0)
+            self.order = last + 1
+        super().save(*args, **kwargs)
+
+    @property
+    def profile_url(self):
+        """Link to the person's profile, only when it is public."""
+        if not self.user_id:
+            return ''
+        profile = getattr(self.user, 'profile', None)
+        if profile is not None and profile.status == Profile.APPROVED:
+            return profile.get_absolute_url()
+        return ''
+
+    @property
+    def photo_url(self):
+        return self.photo.url if self.photo else static('img/team/placeholder.svg')
+
+
+class _GroupManager(models.Manager):
+    def __init__(self, group):
+        super().__init__()
+        self._group = group
+
+    def get_queryset(self):
+        return super().get_queryset().filter(group=self._group)
+
+
+class FoundingMember(CommitteeMember):
+    """Admin section "Founding members"."""
+    objects = _GroupManager(CommitteeMember.FOUNDING)
+
+    class Meta:
+        proxy = True
+        verbose_name = 'founding member'
+        verbose_name_plural = 'founding members'
+
+    def save(self, *args, **kwargs):
+        self.group = CommitteeMember.FOUNDING
+        super().save(*args, **kwargs)
+
+
+class ExecutiveMember(CommitteeMember):
+    """Admin section "Executive committee"."""
+    objects = _GroupManager(CommitteeMember.EXECUTIVE)
+
+    class Meta:
+        proxy = True
+        verbose_name = 'executive committee member'
+        verbose_name_plural = 'executive committee'
+
+    def save(self, *args, **kwargs):
+        self.group = CommitteeMember.EXECUTIVE
+        super().save(*args, **kwargs)
 
 
 # ------------------------------------------------------ membership applications

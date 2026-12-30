@@ -13,7 +13,7 @@ def page(route, template, name):
 
 urlpatterns = [
     path('', views.home, name='home'),
-    page('about/', 'about', 'about'),
+    path('about/', views.about, name='about'),
     page('constitution/', 'constitution', 'constitution'),
     page('activities/', 'activities', 'activities'),
     page('service/', 'service', 'service'),

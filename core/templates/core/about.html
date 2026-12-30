@@ -87,37 +87,13 @@
 		
 		
 		<!-- START FOUNDING COMMITTEE -->
-		<style>
-			.fc-card { height:100%; padding:34px 24px; background:#fff; border:1px solid #dde4ee; border-top:4px solid #0e5ca6; border-radius:8px; text-align:center; box-shadow:0 10px 28px -18px rgba(27,32,50,.35); }
-			.fc-role { display:inline-block; margin-bottom:10px; color:#d98a00; font:600 13px 'Poppins',sans-serif; letter-spacing:1.5px; text-transform:uppercase; }
-			.fc-card h3 { margin:0; color:#1b2032; font:500 24px 'Oswald',sans-serif; }
-		</style>
 		<section id="team" class="team_area section-padding">
 			<div class="container">
 				<div class="section-title text-center">
 					<h2>Founding Committee</h2>
 					<p>Meet the volunteers who guide the society and organize its activities throughout the year.</p>
 				</div>
-				<div class="row justify-content-center">
-					<div class="col-lg-4 col-md-6 col-12 mb-4 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
-						<div class="fc-card">
-							<span class="fc-role">Convener</span>
-							<h3>[Full Name]</h3>
-						</div>
-					</div><!--- END COL -->
-					<div class="col-lg-4 col-md-6 col-12 mb-4 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.2s" data-wow-offset="0">
-						<div class="fc-card">
-							<span class="fc-role">Joint Convener</span>
-							<h3>[Full Name]</h3>
-						</div>
-					</div><!--- END COL -->
-					<div class="col-lg-4 col-md-6 col-12 mb-4 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.3s" data-wow-offset="0">
-						<div class="fc-card">
-							<span class="fc-role">General Secretary</span>
-							<h3>[Full Name]</h3>
-						</div>
-					</div><!--- END COL -->
-				</div><!--- END ROW -->
+				{% include 'core/_founding_cards.html' with people=founders %}
 			</div><!--- END CONTAINER -->
 		</section>
 		<!-- END FOUNDING COMMITTEE -->		

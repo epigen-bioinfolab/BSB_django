@@ -1,0 +1,19 @@
+<style>
+	.fc-card { height:100%; padding:30px 24px 32px; background:#fff; border:1px solid #dde4ee; border-top:4px solid #0e5ca6; border-radius:8px; text-align:center; box-shadow:0 10px 28px -18px rgba(27,32,50,.35); }
+	.fc-photo { display:block; width:124px; height:124px; margin:0 auto 18px; border-radius:50%; object-fit:cover; border:4px solid #e8f0f9; background:#e8f0f9; }
+	.fc-role { display:inline-block; margin-bottom:10px; color:#d98a00; font:600 13px 'Poppins',sans-serif; letter-spacing:1.5px; text-transform:uppercase; }
+	.fc-card h3 { margin:0; color:#1b2032; font:500 24px 'Oswald',sans-serif; }
+	.fc-card h3 a { color:#1b2032; }
+	.fc-card h3 a:hover { color:#0e5ca6; }
+</style>
+<div class="row justify-content-center">
+	{% for p in people %}
+	<div class="col-lg-4 col-md-6 col-12 mb-4">
+		<div class="fc-card">
+			{% if p.profile_url %}<a href="{{ p.profile_url }}"><img class="fc-photo" src="{{ p.photo_url }}" alt="{{ p.name }}"></a>{% else %}<img class="fc-photo" src="{{ p.photo_url }}" alt="{{ p.name }}">{% endif %}
+			{% if p.designation %}<span class="fc-role">{{ p.designation }}</span>{% endif %}
+			<h3>{% if p.profile_url %}<a href="{{ p.profile_url }}">{{ p.name }}</a>{% else %}{{ p.name }}{% endif %}</h3>
+		</div>
+	</div><!--- END COL -->
+	{% endfor %}
+</div><!--- END ROW -->

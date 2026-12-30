@@ -16,8 +16,8 @@ from django.views.decorators.http import require_POST
 from .forms import (AccountSettingsForm, ContactForm, MembershipApplicationForm,
                     PROFILE_SECTIONS, ProfileForm, SignUpForm, SubscribeForm)
 from .membership import fill_profile_from_application
-from .models import (Event, MemberCategory, MembershipApplication, Post, Profile,
-                     SitePublication, Subscriber)
+from .models import (CommitteeMember, Event, MemberCategory, MembershipApplication,
+                     Post, Profile, SitePublication, Subscriber)
 
 SIGNIN = 'core:signin'
 
@@ -169,17 +169,33 @@ def profile_edit(request):
 
 
 # -------------------------------------------------------------------- members
+def _committee(group):
+    return (CommitteeMember.objects.filter(group=group, is_active=True)
+            .select_related('user').order_by('order', 'id'))
+
+
+def about(request):
+    return render(request, 'core/about.html', {
+        'founders': _committee(CommitteeMember.FOUNDING),
+    })
+
+
 def members(request, category):
     cat = get_object_or_404(MemberCategory, slug=category, is_active=True)
-    profiles = (Profile.objects
-                .filter(category=cat, status=Profile.APPROVED)
-                .select_related('user'))
-    return render(request, 'core/team.html', {
+    context = {
         'title': cat.name,
         'description': cat.description,
         'category': cat,
-        'members': profiles,
-    })
+    }
+    if cat.static_group == MemberCategory.STATIC_FOUNDING:
+        context['entries'] = _committee(CommitteeMember.FOUNDING)
+    elif cat.static_group == MemberCategory.STATIC_EXECUTIVE:
+        context['entries'] = _committee(CommitteeMember.EXECUTIVE)
+    else:
+        context['members'] = (Profile.objects
+                              .filter(category=cat, status=Profile.APPROVED)
+                              .select_related('user'))
+    return render(request, 'core/team.html', context)
 
 
 # ------------------------------------------------------- membership application

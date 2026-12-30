@@ -344,6 +344,25 @@ class ApprovalAdminTests(TestCase):
         self.assertEqual(django_mail.outbox[0].to, ['rahim@example.com'])
         self.assertIn(self.app.signup_code, django_mail.outbox[0].body)
 
+    def test_message_is_honest_when_email_is_not_set_up(self):
+        from django.test import override_settings
+        console = {'default': {'BACKEND': 'django.core.mail.backends.console.EmailBackend'}}
+        with override_settings(MAILERS=console):
+            r = self.run_action('approve_applications')
+        self.app.refresh_from_db()
+        self.assertContains(r, 'NO EMAIL WAS SENT')
+        self.assertContains(r, self.app.signup_code)
+
+    def test_message_reports_a_mail_server_failure(self):
+        from django.test import override_settings
+        broken = {'default': {'BACKEND': 'core.tests.BrokenMailBackend'}}
+        with override_settings(MAILERS=broken):
+            r = self.run_action('approve_applications')
+        self.app.refresh_from_db()
+        self.assertContains(r, 'could not be sent')
+        self.assertContains(r, self.app.signup_code)
+        self.assertEqual(self.app.status, 'approved')          # still approved
+
     def test_reject_action(self):
         self.run_action('reject_applications')
         self.app.refresh_from_db()
@@ -369,11 +388,11 @@ class MemberListTests(TestCase):
         return profile
 
     def test_executive_committee_is_a_name_and_designation_table_without_photos(self):
-        p = self.member('rahim', 'Dr Rahim', 'executive-committee',
-                        committee_role='President', photo='members/secret.jpg')
-        html = self.client.get(reverse('core:members', args=['executive-committee'])).content.decode()
+        p = self.member('rahim', 'Dr Rahim', 'advisory-committee',
+                        committee_role='Chief Adviser', photo='members/secret.jpg')
+        html = self.client.get(reverse('core:members', args=['advisory-committee'])).content.decode()
         self.assertIn('<th>Designation</th>', html)
-        self.assertIn('President', html)
+        self.assertIn('Chief Adviser', html)
         self.assertIn(f'href="{p.get_absolute_url()}"', html)
         self.assertNotIn('secret.jpg', html)
         self.assertNotIn('<img src="/static/img/team/1.png"', html)
@@ -387,10 +406,10 @@ class MemberListTests(TestCase):
         self.assertNotIn('Professor', html)
 
     def test_pending_members_are_hidden_and_order_is_respected(self):
-        self.member('a', 'Aaa', 'executive-committee', display_order=2, committee_role='Treasurer')
-        self.member('b', 'Bbb', 'executive-committee', display_order=1, committee_role='President')
-        self.member('c', 'Ccc', 'executive-committee', status=Profile.PENDING)
-        r = self.client.get(reverse('core:members', args=['executive-committee']))
+        self.member('a', 'Aaa', 'advisory-committee', display_order=2, committee_role='Treasurer')
+        self.member('b', 'Bbb', 'advisory-committee', display_order=1, committee_role='President')
+        self.member('c', 'Ccc', 'advisory-committee', status=Profile.PENDING)
+        r = self.client.get(reverse('core:members', args=['advisory-committee']))
         self.assertEqual([m.full_name for m in r.context['members']], ['Bbb', 'Aaa'])
 
     def test_unknown_category_is_404(self):
@@ -401,6 +420,9 @@ class MemberListTests(TestCase):
         self.assertEqual(names, ['Founding Members', 'Advisory Committee', 'Executive Committee',
                                  'Life Members', 'General Members', 'General Members (Student)'])
         self.assertTrue(MemberCategory.objects.get(slug='executive-committee').show_designation)
+        self.assertEqual(MemberCategory.objects.get(slug='founding-member').static_group, 'founding')
+        self.assertEqual(MemberCategory.objects.get(slug='executive-committee').static_group, 'executive')
+        self.assertEqual(MemberCategory.objects.get(slug='advisory-committee').static_group, '')
 
 
 class HomeAndAboutTests(TestCase):
@@ -425,3 +447,140 @@ class HomeAndAboutTests(TestCase):
         html = self.client.get('/about/').content.decode()
         self.assertEqual(html.count('class="fc-card"'), 3)
         self.assertNotIn('img/team/1.png', html)
+
+
+
+# ================================================================ typed-in committee pages
+from .models import CommitteeMember
+
+
+class CommitteePageTests(TestCase):
+    founding_url = '/members/founding-member/'
+    executive_url = '/members/executive-committee/'
+
+    def test_founding_page_has_three_cards_with_placeholder_photo(self):
+        html = self.client.get(self.founding_url).content.decode()
+        self.assertEqual(html.count('class="fc-card"'), 3)
+        self.assertEqual(html.count('img/team/placeholder.svg'), 3)
+        for role in ('Convener', 'Joint Convener', 'General Secretary'):
+            self.assertIn(role, html)
+
+    def test_executive_page_is_a_name_and_designation_table(self):
+        r = self.client.get(self.executive_url)
+        self.assertContains(r, '<th>Designation</th>')
+        self.assertEqual([e.designation for e in r.context['entries']],
+                         ['President', 'Vice-President', 'General Secretary',
+                          'Joint Secretary', 'Treasurer'])
+        self.assertNotContains(r, 'placeholder.svg')          # no photos in the table
+
+    def test_member_pages_have_no_become_a_member_banner(self):
+        for slug in ('founding-member', 'executive-committee', 'advisory-committee',
+                     'life-member', 'general-member', 'general-member-student'):
+            with self.subTest(slug=slug):
+                r = self.client.get(f'/members/{slug}/')
+                self.assertEqual(r.status_code, 200)
+                self.assertNotContains(r, 'Want to become a member')
+
+    def test_hidden_entries_are_not_shown(self):
+        e = CommitteeMember.objects.filter(group='executive').first()
+        e.name = 'Secret Person'
+        e.is_active = False
+        e.save()
+        self.assertNotContains(self.client.get(self.executive_url), 'Secret Person')
+
+    def test_name_links_to_profile_only_for_public_profiles(self):
+        user = User.objects.create_user('dr.x', 'x@example.com', 'x-pass-12345')
+        profile, _ = Profile.objects.get_or_create(user=user)
+        entry = CommitteeMember.objects.filter(group='executive').first()
+        entry.name, entry.user = 'Dr X', user
+        entry.save()
+        # pending profile: public link would 404, so plain text
+        self.assertNotContains(self.client.get(self.executive_url), profile.get_absolute_url())
+        profile.status = Profile.APPROVED
+        profile.save()
+        self.assertContains(self.client.get(self.executive_url),
+                            f'<a href="{profile.get_absolute_url()}">Dr X</a>', html=False)
+
+    def test_own_photo_replaces_the_placeholder(self):
+        e = CommitteeMember.objects.filter(group='founding').first()
+        e.photo = 'committee/real.jpg'
+        e.save()
+        html = self.client.get(self.founding_url).content.decode()
+        self.assertIn('committee/real.jpg', html)
+        self.assertEqual(html.count('img/team/placeholder.svg'), 2)
+
+    def test_about_page_shows_the_same_founding_entries(self):
+        e = CommitteeMember.objects.filter(group='founding').first()
+        e.name = 'Prof. Founder One'
+        e.save()
+        html = self.client.get('/about/').content.decode()
+        self.assertIn('Prof. Founder One', html)
+        self.assertEqual(html.count('class="fc-card"'), 3)
+
+    def test_empty_group_says_to_be_announced(self):
+        CommitteeMember.objects.filter(group='executive').delete()
+        self.assertContains(self.client.get(self.executive_url), 'To be announced')
+
+
+class CommitteeAdminTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser('boss', 'boss@example.com', 'pw-12345-xyz')
+        self.client.force_login(self.admin)
+
+    def test_admin_sections_open_and_include_the_drag_script(self):
+        for name in ('foundingmember', 'executivemember'):
+            r = self.client.get(reverse(f'admin:core_{name}_changelist'))
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, 'admin_reorder.js')
+            self.assertEqual(self.client.get(reverse(f'admin:core_{name}_add')).status_code, 200)
+
+    def test_each_section_lists_only_its_own_people(self):
+        r = self.client.get(reverse('admin:core_executivemember_changelist'))
+        self.assertContains(r, 'Treasurer')
+        self.assertNotContains(r, 'Convener')
+
+    def test_adding_in_executive_section_sets_group_and_goes_last(self):
+        r = self.client.post(reverse('admin:core_executivemember_add'), {
+            'name': 'Dr New Person', 'designation': 'Member', 'order': 0, 'is_active': 'on'})
+        self.assertEqual(r.status_code, 302)
+        new = CommitteeMember.objects.get(name='Dr New Person')
+        self.assertEqual(new.group, 'executive')
+        self.assertEqual(new.order, 6)                          # after the 5 seeded rows
+        entries = self.client.get('/members/executive-committee/').context['entries']
+        self.assertEqual(list(entries)[-1].name, 'Dr New Person')
+
+    def test_reordering_in_the_list_changes_the_page(self):
+        rows = list(CommitteeMember.objects.filter(group='executive').order_by('order'))
+        new_order = list(reversed(rows))            # Treasurer first ... President last
+        data = {'form-TOTAL_FORMS': len(rows), 'form-INITIAL_FORMS': len(rows),
+                'form-MIN_NUM_FORMS': 0, 'form-MAX_NUM_FORMS': 1000, '_save': 'Save'}
+        for i, row in enumerate(new_order):
+            data[f'form-{i}-id'] = row.pk
+            data[f'form-{i}-order'] = i + 1
+            data[f'form-{i}-is_active'] = 'on'
+        r = self.client.post(reverse('admin:core_executivemember_changelist'), data)
+        self.assertEqual(r.status_code, 302)
+        page = self.client.get('/members/executive-committee/').context['entries']
+        self.assertEqual([e.designation for e in page][0], 'Treasurer')
+        self.assertEqual([e.designation for e in page][-1], 'President')
+
+    def test_founding_section_has_a_photo_field_and_executive_does_not(self):
+        self.assertContains(self.client.get(reverse('admin:core_foundingmember_add')), 'name="photo"')
+        self.assertNotContains(self.client.get(reverse('admin:core_executivemember_add')), 'name="photo"')
+
+    def test_account_can_be_chosen_by_username(self):
+        user = User.objects.create_user('dr.y', 'y@example.com', 'x-pass-12345')
+        r = self.client.post(reverse('admin:core_executivemember_add'), {
+            'name': 'Dr Y', 'designation': 'Adviser', 'user': user.pk, 'order': 0, 'is_active': 'on'})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(CommitteeMember.objects.get(name='Dr Y').user, user)
+
+
+
+from django.core.mail.backends.base import BaseEmailBackend
+
+
+class BrokenMailBackend(BaseEmailBackend):
+    """Stands in for a mail server that refuses the login."""
+    def send_messages(self, email_messages):
+        raise OSError('Authentication failed')

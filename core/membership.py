@@ -1,4 +1,5 @@
 """Membership approval: the sign-up code, the email, and filling the new member's profile."""
+from django.core import mail
 from django.core.mail import send_mail
 from django.urls import reverse
 
@@ -18,8 +19,17 @@ def approval_email_text(app, signup_url):
     )
 
 
+SENT, NOT_CONFIGURED, FAILED = 'sent', 'not_configured', 'failed'
+
+
+def email_is_configured():
+    """False while the site only prints emails in the server log (no SMTP set up)."""
+    backend = type(mail.mailers.default)
+    return not backend.__module__.endswith(('.console', '.dummy', '.filebased'))
+
+
 def send_signup_code(app, request):
-    """Email the code. Returns True if the mail system accepted it."""
+    """Email the code. Returns (status, detail): SENT, NOT_CONFIGURED or FAILED."""
     signup_url = request.build_absolute_uri(reverse('core:signup'))
     try:
         send_mail(
@@ -28,9 +38,11 @@ def send_signup_code(app, request):
             None,                       # DEFAULT_FROM_EMAIL
             [app.email],
         )
-    except Exception:                   # mail server down or not set up yet
-        return False
-    return True
+    except Exception as exc:            # wrong password, blocked port, server down ...
+        return FAILED, f'{type(exc).__name__}: {exc}'[:200]
+    if not email_is_configured():
+        return NOT_CONFIGURED, ''       # it only went to the server log
+    return SENT, ''
 
 
 def fill_profile_from_application(app, user):

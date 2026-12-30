@@ -6,17 +6,17 @@ from django.http import HttpResponse
 
 from django.contrib import messages
 
-from .membership import send_signup_code
+from .membership import FAILED, NOT_CONFIGURED, SENT, send_signup_code
 from .models import (Award, ContactMessage, Education, Event, Experience,
-                     MemberCategory, MembershipApplication, Post, Profile,
-                     ProfessionalMembership, Publication, ResearchActivity,
-                     SitePublication, Subscriber)
+                     ExecutiveMember, FoundingMember, MemberCategory,
+                     MembershipApplication, Post, Profile, ProfessionalMembership,
+                     Publication, ResearchActivity, SitePublication, Subscriber)
 
 
 @admin.register(MemberCategory)
 class MemberCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'slug', 'order', 'show_designation', 'is_active')
-    list_editable = ('order', 'show_designation', 'is_active')
+    list_display = ('name', 'slug', 'order', 'static_group', 'show_designation', 'is_active')
+    list_editable = ('order', 'static_group', 'show_designation', 'is_active')
     prepopulated_fields = {'slug': ('name',)}
 
 
@@ -151,6 +151,26 @@ class SubscriberAdmin(admin.ModelAdmin):
     actions = [export_csv]
 
 
+def _report_code(modeladmin, request, app, verb):
+    """Tell the admin what happened, and always show the code so it is never lost."""
+    status, detail = send_signup_code(app, request)
+    code = app.signup_code
+    if status == SENT:
+        modeladmin.message_user(
+            request, f'{app.full_name}: {verb}. Sign-up code {code} was emailed to {app.email}.')
+    elif status == NOT_CONFIGURED:
+        modeladmin.message_user(
+            request,
+            f'{app.full_name}: {verb}, but NO EMAIL WAS SENT because email is not set up on the '
+            f'server yet. Send them this code yourself (WhatsApp, SMS or your own email): {code}',
+            messages.WARNING)
+    else:
+        modeladmin.message_user(
+            request,
+            f'{app.full_name}: {verb}, but the email could not be sent ({detail}). '
+            f'Send them this code yourself: {code}', messages.ERROR)
+
+
 @admin.action(description='Approve and email the sign-up code')
 def approve_applications(modeladmin, request, queryset):
     for app in queryset:
@@ -158,26 +178,14 @@ def approve_applications(modeladmin, request, queryset):
             modeladmin.message_user(
                 request, f'{app.full_name}: already has an account, skipped.', messages.WARNING)
             continue
-        code = app.approve()
-        if send_signup_code(app, request):
-            modeladmin.message_user(
-                request, f'{app.full_name}: approved. Sign-up code {code} sent to {app.email}.')
-        else:
-            modeladmin.message_user(
-                request,
-                f'{app.full_name}: approved, but the email could not be sent. '
-                f'Give them this code yourself: {code}', messages.WARNING)
+        app.approve()
+        _report_code(modeladmin, request, app, 'approved')
 
 
 @admin.action(description='Resend the sign-up code email (approved, no account yet)')
 def resend_code(modeladmin, request, queryset):
     for app in queryset.filter(status=MembershipApplication.APPROVED, user__isnull=True):
-        ok = send_signup_code(app, request)
-        modeladmin.message_user(
-            request,
-            f'{app.full_name}: code {app.signup_code} ' + ('emailed again.' if ok else
-                                                           'could not be emailed. Send it by hand.'),
-            messages.SUCCESS if ok else messages.WARNING)
+        _report_code(modeladmin, request, app, 'code resent')
 
 
 @admin.action(description='Reject selected applications')
@@ -219,3 +227,31 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
             obj.approve()
             messages.info(request, f'Sign-up code for {obj.full_name}: {obj.signup_code} '
                                    '(use "Resend the sign-up code email" to email it).')
+
+
+class _CommitteeAdmin(admin.ModelAdmin):
+    """Typed-in page lines. Drag the rows (or type numbers) to set the order."""
+    list_display = ('name', 'designation', 'account', 'order', 'is_active')
+    list_editable = ('order', 'is_active')
+    list_display_links = ('name',)
+    search_fields = ('name', 'designation')
+    autocomplete_fields = ('user',)
+    ordering = ('order', 'id')
+    list_per_page = 200
+
+    class Media:
+        js = ('js/admin_reorder.js',)
+
+    @admin.display(description='Account')
+    def account(self, obj):
+        return obj.user.get_username() if obj.user_id else '\u2014'
+
+
+@admin.register(FoundingMember)
+class FoundingMemberAdmin(_CommitteeAdmin):
+    fields = ('name', 'designation', 'user', 'photo', 'order', 'is_active')
+
+
+@admin.register(ExecutiveMember)
+class ExecutiveMemberAdmin(_CommitteeAdmin):
+    fields = ('name', 'designation', 'user', 'order', 'is_active')

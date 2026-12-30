@@ -64,6 +64,8 @@
 		.hm-head h2 { font-size:31px; }
 	}
 	@media (prefers-reduced-motion: reduce) { .hm-btn, .hm-tile, .hm-card, .hm-card::before { transition:none; } }
+	/* dark overlay behind the navbar */
+	.sticky-wrapper:not(.is-sticky) .site-navbar { background:rgba(3,12,32,.72); }
 </style>
 {% endblock %}
 

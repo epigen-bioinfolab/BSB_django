@@ -55,8 +55,6 @@ def fill_profile_from_application(app, user):
     profile.status = Profile.APPROVED          # already vetted when the application was approved
     slug = MembershipApplication.CATEGORY_SLUGS.get(app.membership_type)
     profile.category = MemberCategory.objects.filter(slug=slug).first()
-    if app.profile_image and not profile.photo:
-        profile.photo = app.profile_image.name
     profile.save()
     if app.institution and not profile.education_set.exists():
         Education.objects.create(

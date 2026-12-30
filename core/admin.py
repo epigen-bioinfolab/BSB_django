@@ -212,7 +212,7 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Review', {'fields': ('status', 'signup_code', 'approved_at', 'user', 'admin_note')}),
         ('Membership', {'fields': ('membership_type', 'created_at')}),
-        ('Applicant', {'fields': ('full_name', 'phone', 'email', 'profile_image')}),
+        ('Applicant', {'fields': ('full_name', 'phone', 'email')}),
         ('Current address', {'fields': ('address_line1', 'address_line2', 'city',
                                         'zip_code', 'state', 'country')}),
         ('Affiliation and education', {'fields': ('organization', 'designation',

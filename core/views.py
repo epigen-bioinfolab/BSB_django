@@ -7,12 +7,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import PasswordChangeView
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
+from . import captcha
 from .forms import (AccountSettingsForm, ContactForm, MembershipApplicationForm,
                     PROFILE_SECTIONS, ProfileForm, SignUpForm, SubscribeForm)
 from .membership import fill_profile_from_application
@@ -199,15 +200,14 @@ def members(request, category):
 
 
 # ------------------------------------------------------- membership application
-def _new_captcha(request):
-    """A small sum for the form. The answer waits in the visitor's session."""
-    a, b = secrets.randbelow(8) + 2, secrets.randbelow(8) + 2
-    if secrets.randbelow(2):
-        question, answer = f'What is {a} + {b} ?', a + b
-    else:
-        question, answer = f'What is {a} \u00d7 {b} ?', a * b
-    request.session['apply_captcha'] = answer
-    return question
+def apply_captcha(request):
+    """The picture. Every request makes a new code and remembers it for this visitor."""
+    code = captcha.new_code()
+    request.session['apply_captcha'] = code
+    response = HttpResponse(captcha.make_png(code), content_type='image/png')
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response['Pragma'] = 'no-cache'
+    return response
 
 
 def apply(request):
@@ -221,7 +221,6 @@ def apply(request):
             form.save()
         request.session.pop('apply_captcha', None)
         return redirect('core:apply_done')
-    form.captcha_question = _new_captcha(request)         # a fresh question every time
     return render(request, 'core/apply.html', {
         'form': form,
         'types': [(value, label, MembershipApplication.FEES[value])

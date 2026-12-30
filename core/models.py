@@ -586,7 +586,6 @@ class MembershipApplication(models.Model):
     work_state = models.CharField('work division / state', max_length=80, blank=True)
     work_country = models.CharField(max_length=80, blank=True)
 
-    profile_image = models.ImageField(upload_to='applications/photos/', blank=True)
     payment_trx_id = models.CharField(
         'payment transaction ID', max_length=80, blank=True,
         help_text='bKash / bank transaction ID given by the applicant.')

@@ -198,7 +198,8 @@ APPLICATION = {
 
 
 def solve_captcha(client):
-    """Read the sum the form asked for from the session."""
+    """Load the captcha picture, then read the letters it shows from the session."""
+    client.get(reverse('core:apply_captcha'))
     return client.session['apply_captcha']
 
 
@@ -213,7 +214,7 @@ class ApplyTests(TestCase):
         self.assertContains(r, 'Choose Membership Type')
         self.assertContains(r, 'Life Member')
         self.assertContains(r, 'General Member (Student)')
-        self.assertContains(r, 'What is')
+        self.assertContains(r, reverse('core:apply_captcha'))
 
     def test_valid_application_is_saved_as_pending(self):
         r = self.submit()
@@ -225,10 +226,56 @@ class ApplyTests(TestCase):
 
     def test_wrong_captcha_is_rejected(self):
         self.client.get(reverse('core:apply'))
-        data = dict(APPLICATION, captcha_answer=solve_captcha(self.client) + 1)
+        solve_captcha(self.client)
+        data = dict(APPLICATION, captcha_answer='WRONG')
         r = self.client.post(reverse('core:apply'), data)
         self.assertEqual(r.status_code, 200)
         self.assertEqual(MembershipApplication.objects.count(), 0)
+
+    def test_captcha_picture_is_a_fresh_png_each_time(self):
+        r1 = self.client.get(reverse('core:apply_captcha'))
+        code1 = self.client.session['apply_captcha']
+        r2 = self.client.get(reverse('core:apply_captcha'))
+        self.assertEqual(r1['Content-Type'], 'image/png')
+        self.assertTrue(r1.content.startswith(b'\x89PNG'))
+        self.assertIn('no-store', r1['Cache-Control'])
+        self.assertEqual(len(code1), 5)
+        self.assertNotEqual(r1.content, r2.content)
+
+    def test_captcha_accepts_small_letters_and_spaces(self):
+        self.client.get(reverse('core:apply'))
+        code = solve_captcha(self.client)
+        data = dict(APPLICATION, captcha_answer=' ' + code.lower() + ' ')
+        r = self.client.post(reverse('core:apply'), data)
+        self.assertRedirects(r, reverse('core:apply_done'))
+
+    def test_old_picture_stops_working_once_a_new_one_is_shown(self):
+        old = solve_captcha(self.client)
+        solve_captcha(self.client)                              # "New picture" clicked
+        r = self.client.post(reverse('core:apply'), dict(APPLICATION, captcha_answer=old))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(MembershipApplication.objects.count(), 0)
+
+    def test_captcha_cannot_be_replayed_after_a_good_submit(self):
+        self.client.get(reverse('core:apply'))
+        code = solve_captcha(self.client)
+        self.client.post(reverse('core:apply'), dict(APPLICATION, captcha_answer=code))
+        again = dict(APPLICATION, email='second@example.com', captcha_answer=code)
+        r = self.client.post(reverse('core:apply'), again)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(MembershipApplication.objects.count(), 1)
+
+    def test_posting_without_ever_loading_the_picture_fails(self):
+        r = self.client.post(reverse('core:apply'), dict(APPLICATION, captcha_answer='ABCDE'))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(MembershipApplication.objects.count(), 0)
+
+    def test_form_has_no_profile_photo(self):
+        html = self.client.get(reverse('core:apply')).content.decode()
+        self.assertNotIn('profile_image', html)
+        self.assertNotIn('Profile image', html)
+        self.assertNotIn('Profile Photo', html)
+        self.assertIn('Proof of payment', html)
 
     def test_spam_trap_is_dropped(self):
         r = self.submit(website='http://spam.example')

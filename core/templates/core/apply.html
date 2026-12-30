@@ -16,8 +16,7 @@
 	.ap-pay { background:#f8fafc; border:1px solid var(--pf-line); border-radius:8px; padding:18px 22px; margin-top:26px; }
 	.ap-pay p { margin:0 0 6px; }
 	.ap-captcha { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
-	.ap-captcha b { font:500 22px 'Oswald',sans-serif; color:var(--pf-ink); }
-	.ap-captcha .pf-input { max-width:200px; }
+	.ap-captcha .pf-input { max-width:200px; text-transform:uppercase; letter-spacing:3px; }
 </style>
 {% endblock %}
 
@@ -81,8 +80,21 @@
 						<p class="pf-alert" style="margin-top:26px"><strong>Eligibility:</strong> a degree from a recognised university and an active interest in bioinformatics. Students of bioinformatics and related fields may apply as Student members.</p>
 
 						<label class="pf-label" for="{{ form.captcha_answer.id_for_label }}">Verification <span style="color:#b42318">*</span></label>
-						<div class="ap-captcha"><b>{{ form.captcha_question }}</b>{{ form.captcha_answer }}</div>
+						<div class="ap-captcha">
+							<img id="captcha-img" src="{% url 'core:apply_captcha' %}" width="210" height="64" alt="Letters and numbers to type below" style="border:1px solid #cfd8e3;border-radius:6px">
+							<button type="button" class="pf-btn ghost" id="captcha-new" style="padding:8px 14px" title="Show a different picture">&#8635; New picture</button>
+							{{ form.captcha_answer }}
+						</div>
+						<div class="pf-help">Type the letters and numbers you see (capital or small letters both work).</div>
 						{% for e in form.captcha_answer.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
+						<script>
+						(function () {
+							var img = document.getElementById('captcha-img'), base = img.getAttribute('src');
+							document.getElementById('captcha-new').addEventListener('click', function () {
+								img.src = base + '?t=' + Date.now();
+							});
+						})();
+						</script>
 
 						<div class="pf-formactions" style="margin-top:24px">
 							<button type="submit" class="pf-btn">Submit application</button>

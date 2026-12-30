@@ -228,7 +228,7 @@ class SubscribeForm(forms.Form):
 class MembershipApplicationForm(forms.ModelForm):
     """The "Apply for membership" form. Sections are listed in `sections` so the
     template can draw them in order."""
-    captcha_answer = forms.IntegerField(label='Verification')
+    captcha_answer = forms.CharField(label='Verification', max_length=12)
     website = forms.CharField(required=False)       # spam-bot trap, hidden
 
     sections = [
@@ -239,7 +239,7 @@ class MembershipApplicationForm(forms.ModelForm):
         ('Education Information', ['institution', 'degree']),
         ('Work Address (optional)', ['work_phone', 'work_email', 'work_city',
                                      'work_zip_code', 'work_state', 'work_country']),
-        ('Profile Photo and Payment', ['profile_image', 'payment_trx_id', 'payment_proof']),
+        ('Payment', ['payment_trx_id', 'payment_proof']),
     ]
 
     class Meta:
@@ -249,7 +249,7 @@ class MembershipApplicationForm(forms.ModelForm):
                   'organization', 'designation', 'institution', 'degree',
                   'work_phone', 'work_email', 'work_city', 'work_zip_code',
                   'work_state', 'work_country',
-                  'profile_image', 'payment_trx_id', 'payment_proof']
+                  'payment_trx_id', 'payment_proof']
         widgets = {'membership_type': forms.RadioSelect}
 
     LABELS = {
@@ -260,15 +260,14 @@ class MembershipApplicationForm(forms.ModelForm):
         'institution': 'Institution', 'degree': 'Highest degree',
         'work_phone': 'Phone', 'work_email': 'Email', 'work_city': 'City',
         'work_zip_code': 'ZIP code', 'work_state': 'Division / State',
-        'work_country': 'Country', 'profile_image': 'Profile image',
+        'work_country': 'Country',
         'payment_trx_id': 'Payment transaction ID',
         'payment_proof': 'Proof of payment (screenshot or PDF)',
     }
 
-    def __init__(self, *args, expected_answer=None, question='', **kwargs):
+    def __init__(self, *args, expected_answer=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.expected_answer = expected_answer
-        self.captcha_question = question
         self.fields['membership_type'].choices = MembershipApplication.TYPE_CHOICES
         for name, field in self.fields.items():
             if name in ('membership_type', 'website'):
@@ -284,8 +283,8 @@ class MembershipApplicationForm(forms.ModelForm):
         self.fields['email'].help_text = (
             'Use an email you check often: your sign-up code is sent here.')
         self.fields['captcha_answer'].widget.attrs.update(
-            {'class': 'pf-input', 'placeholder': 'Your answer', 'autocomplete': 'off'})
-        self.fields['profile_image'].widget.attrs['accept'] = 'image/*'
+            {'class': 'pf-input', 'placeholder': 'Type the letters', 'autocomplete': 'off',
+             'autocapitalize': 'characters', 'spellcheck': 'false'})
         self.fields['payment_proof'].widget.attrs['accept'] = 'image/*,.pdf'
 
     def section_fields(self):
@@ -306,16 +305,11 @@ class MembershipApplicationForm(forms.ModelForm):
         return email
 
     def clean_captcha_answer(self):
-        value = self.cleaned_data['captcha_answer']
-        if self.expected_answer is None or value != self.expected_answer:
-            raise forms.ValidationError('That answer is not right. Please try the new question.')
+        value = self.cleaned_data['captcha_answer'].strip().replace(' ', '').upper()
+        if not self.expected_answer or value != self.expected_answer.upper():
+            raise forms.ValidationError(
+                'That does not match the picture. A new picture has been made, please try again.')
         return value
-
-    def clean_profile_image(self):
-        f = self.cleaned_data.get('profile_image')
-        if f and f.size > 3 * 1024 * 1024:
-            raise forms.ValidationError('Please upload a photo under 3 MB.')
-        return f
 
     def clean_payment_proof(self):
         f = self.cleaned_data.get('payment_proof')

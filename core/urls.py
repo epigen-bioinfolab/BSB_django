@@ -34,6 +34,7 @@ urlpatterns = [
     page('project/', 'single_project', 'single_project'),
     path('members/<slug:category>/', views.members, name='members'),
     path('apply/', views.apply, name='apply'),
+    path('apply/captcha.png', views.apply_captcha, name='apply_captcha'),
     page('apply/received/', 'apply_done', 'apply_done'),
     page('pricing/', 'pricing', 'pricing'),
     page('faq/', 'faq', 'faq'),

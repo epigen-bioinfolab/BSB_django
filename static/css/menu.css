@@ -293,3 +293,13 @@ color: #ffaa17; }
 color: #000 !important; }
 .sticky-wrapper.is-sticky .site-navbar .site-menu > li > a:hover, .sticky-wrapper.is-sticky .site-navbar .site-menu > li > a.active {
 color: #ffaa17 !important; }
+
+/* room for the Gallery tab on smaller desktops */
+@media (min-width:1200px) and (max-width:1439px){ .site-navbar .site-navigation .site-menu > li > a{padding-left:9px;padding-right:9px;font-size:15px;} }
+/* phones and tablets: smaller logo, menu button on the right */
+@media (max-width:1199px){
+ .site-navbar .container > .row{flex-wrap:nowrap;justify-content:space-between;}
+ .site-navbar .site-menu-toggle{display:block;float:right;text-align:right;}
+ .site-navbar .container > .row > .d-xl-none{margin-left:auto;}
+}
+@media (max-width:767px){ .site-logo img{width:84px;} }

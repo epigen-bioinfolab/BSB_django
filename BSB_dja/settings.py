@@ -3,6 +3,13 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Read KEY=value lines from a local .env file (real environment variables win).
+if (BASE_DIR / '.env').exists():
+    for _line in (BASE_DIR / '.env').read_text(encoding='utf-8-sig').splitlines():
+        if '=' in _line and not _line.lstrip().startswith('#'):
+            _key, _value = _line.split('=', 1)
+            os.environ.setdefault(_key.strip(), _value.strip().strip('"\''))
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-key")
 
 DEBUG = False
@@ -112,8 +119,17 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 
 # Shown under the membership application form (one line per item). Leave the list
 # empty to hide the box. Example:
-#   MEMBERSHIP_PAYMENT_INFO = ['bKash (Payment): 01XXXXXXXXX', 'Bank: ..., Account No.: ...']
-MEMBERSHIP_PAYMENT_INFO = []
+#   MEMBERSHIP_PAYMENT_INFO = ['Bank: ..., Account No.: ...']
+MEMBERSHIP_PAYMENT_INFO = [
+    'Pay the fee by bank deposit or bank transfer to the account below, then enter '
+    'the transaction ID or attach the proof of payment.',
+    'Bank: Agrani Bank PLC',
+    'Branch: Dhaka University Branch',
+    'A/C Name: Bangladesh Society for Bioinformatics',
+    'A/C No.: 02 00000978519',
+    'Routing Number: 010271724',
+    'SWIFT Code: AGBKBDDH001',
+]
 
 LOGIN_URL = 'core:signin'
 LOGIN_REDIRECT_URL = 'core:home'

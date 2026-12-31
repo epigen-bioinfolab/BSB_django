@@ -13,7 +13,7 @@ from django.contrib import messages
 
 from .membership import FAILED, NOT_CONFIGURED, SENT, send_signup_code
 from .name_import import NameImportError, clean_name, names_from_text, read_upload
-from .models import (Award, ContactMessage, Education, Event, Experience,
+from .models import (Activity, GalleryPhoto, Award, ContactMessage, Education, Event, Experience,
                      ExecutiveMember, FoundingMember, MemberCategory,
                      MembershipApplication, Post, Profile, ProfessionalMembership,
                      Publication, ResearchActivity, SitePublication, Subscriber)
@@ -349,3 +349,17 @@ class FoundingMemberAdmin(_CommitteeAdmin):
 @admin.register(ExecutiveMember)
 class ExecutiveMemberAdmin(_CommitteeAdmin):
     fields = ('name', 'designation', 'user', 'order', 'is_active')
+
+
+@admin.register(Activity)
+class ActivityAdmin(admin.ModelAdmin):
+    list_display = ('title', 'category', 'published_at', 'is_published')
+    list_filter = ('category', 'is_published')
+    search_fields = ('title', 'body')
+    prepopulated_fields = {'slug': ('title',)}
+
+
+@admin.register(GalleryPhoto)
+class GalleryPhotoAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'taken_on', 'is_published')
+    list_filter = ('is_published',)

@@ -48,14 +48,14 @@
 						<li><a href="{% url 'core:apply' %}" class="nav-link" style="border-top:1px solid #e3e8ef;font-weight:600">Apply for Membership</a></li>
 					  </ul>
 					</li>
-					<li class="has-children {% if u == 'activities' or u == 'service' or u == 'single_service' or u == 'policy_and_advocacy' %}active{% endif %}">
+					<li class="has-children {% if u == 'activities' or u == 'service' or u == 'single_service' or u == 'activity' or u == 'activity_detail' or u == 'policy_and_advocacy' %}active{% endif %}">
 					  <a href="{% url 'core:activities' %}" class="nav-link">Activities</a>
 					  <ul class="dropdown">
 						<li><a href="{% url 'core:policy_and_advocacy' %}" class="nav-link">Policy and Advocacy</a></li>
-						<li><a href="{% url 'core:single_service' %}" class="nav-link">Research Collaboration</a></li>
-						<li><a href="{% url 'core:single_service' %}" class="nav-link">Scientific Dissemination</a></li>
-						<li><a href="{% url 'core:single_service' %}" class="nav-link">Public Awareness</a></li>
-						<li><a href="{% url 'core:single_service' %}" class="nav-link">Achievements</a></li>
+						<li><a href="{% url 'core:activity' 'research-collaboration' %}" class="nav-link">Research Collaboration</a></li>
+						<li><a href="{% url 'core:activity' 'scientific-dissemination' %}" class="nav-link">Scientific Dissemination</a></li>
+						<li><a href="{% url 'core:activity' 'public-awareness' %}" class="nav-link">Public Awareness</a></li>
+						<li><a href="{% url 'core:activity' 'achievements' %}" class="nav-link">Achievements</a></li>
 					  </ul>
 					</li>
 					<li class="has-children">
@@ -79,6 +79,7 @@
 						<li><a href="{% url 'core:event_category' 'conference' %}" class="nav-link">Conference</a></li>
 					  </ul>
 					</li>
+					<li {% if u == 'gallery' %}class="active"{% endif %}><a class="nav-link" href="{% url 'core:gallery' %}">Gallery</a></li>
 					<li {% if u == 'contact' %}class="active"{% endif %}><a class="nav-link" href="{% url 'core:contact' %}">Contact</a></li>
 					{% if user.is_authenticated %}
 					<li class="has-children {% if u == 'my_profile' or u == 'profile' or u == 'profile_edit' or u == 'settings' or u == 'password_change' %}active{% endif %}">

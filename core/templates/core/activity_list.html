@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ title }} | BSB{% endblock %}
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+{% block content %}
+<section class="section-top" style="background-image:url({% static 'img/bg/section-top.png' %});background-size:cover;background-position:center;">
+ <div class="container text-center"><div class="section-top-title"><h1>{{ title }}</h1></div></div>
+</section>
+<section class="blog_area section-padding"><div class="container"><div class="row text-center">
+{% for a in page_obj %}<div class="col-lg-4 col-sm-6 mb-4"><div class="home_single_blog">
+ {% if a.image %}<a href="{% url 'core:activity_detail' a.slug %}"><img src="{{ a.image.url }}" class="img-fluid" alt="{{ a.title }}"></a>{% endif %}
+ <div class="home_blog_content"><div class="blog_title_info"><h2><a href="{% url 'core:activity_detail' a.slug %}">{{ a.title }}</a></h2><span>{{ a.published_at|date:"F d, Y" }}</span></div>
+ {% if a.summary %}<p>{{ a.summary|truncatewords:25 }}</p>{% endif %}<a class="home_b_btn" href="{% url 'core:activity_detail' a.slug %}">Read More</a></div>
+</div></div>{% empty %}<div class="col-12"><p>Nothing has been published here yet.</p></div>{% endfor %}
+</div>{% if page_obj.paginator.num_pages > 1 %}<p class="text-center mt-4">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a> {% endif %}Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}{% if page_obj.has_next %} <a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>{% endif %}</p>{% endif %}</div></section>
+{% endblock %}

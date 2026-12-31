@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ item.title }} | BSB{% endblock %}
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+{% block content %}
+<section class="section-top" style="background-image:url({% static 'img/bg/section-top.png' %});background-size:cover;background-position:center;">
+ <div class="container text-center"><div class="section-top-title"><h1>{{ item.title }}</h1></div></div>
+</section>
+<section class="section-padding"><div class="container" style="max-width:860px">
+{% if item.image %}<img src="{{ item.image.url }}" class="img-fluid mb-4" alt="{{ item.title }}">{% endif %}
+<p><a href="{% url 'core:activity' item.category %}">{{ item.get_category_display }}</a>, {{ item.published_at|date:"F d, Y" }}</p>
+{{ item.body|linebreaks }}</div></section>
+{% endblock %}

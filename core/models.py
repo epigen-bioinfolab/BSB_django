@@ -648,7 +648,7 @@ class MembershipApplication(models.Model):
 
     payment_trx_id = models.CharField(
         'payment transaction ID', max_length=80, blank=True,
-        help_text='bKash / bank transaction ID given by the applicant.')
+        help_text='Bank transaction ID given by the applicant.')
     payment_proof = models.FileField(
         'proof of payment', upload_to='applications/payments/', blank=True)
 
@@ -739,3 +739,51 @@ def keep_handle_in_step_with_username(sender, instance, created, update_fields=N
     wanted = profile.wanted_handle()
     if wanted and wanted != profile.handle:
         profile.save()
+
+
+# ------------------------------------------------------------ activities, gallery
+class Activity(models.Model):
+    CATEGORY_CHOICES = [
+        ('research-collaboration', 'Research Collaboration'),
+        ('scientific-dissemination', 'Scientific Dissemination'),
+        ('public-awareness', 'Public Awareness'),
+        ('achievements', 'Achievements'),
+    ]
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=200, unique=True)
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES)
+    summary = models.CharField(max_length=300, blank=True)
+    body = models.TextField()
+    image = models.ImageField(upload_to='activities/', blank=True)
+    published_at = models.DateTimeField(default=timezone.now)
+    is_published = models.BooleanField(default=True)
+
+    objects = PostQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['-published_at']
+        verbose_name_plural = 'activities'
+
+    def __str__(self):
+        return self.title
+
+
+class GalleryPhoto(models.Model):
+    image = models.ImageField(upload_to='gallery/')
+    caption = models.CharField(max_length=200, blank=True)
+    taken_on = models.DateField(default=timezone.localdate)
+    is_published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-taken_on', '-id']
+
+    def __str__(self):
+        return self.caption or f'Photo {self.pk}'
+
+
+class PasswordResetCode(models.Model):
+    """One live emailed code per account. Only its hash is stored."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(default=timezone.now)
+    attempts = models.PositiveSmallIntegerField(default=0)

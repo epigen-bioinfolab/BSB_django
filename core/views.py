@@ -1,3 +1,17 @@
+import logging
+from datetime import timedelta
+
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.core.paginator import Paginator
+from django.http import Http404
+from django.utils import timezone
+from .models import (Activity, GalleryPhoto, PasswordResetCode, make_signup_code,
+                     normalize_code)
 import secrets
 
 from django.conf import settings
@@ -425,3 +439,98 @@ def event_detail(request, slug):
         'others': (Event.objects.upcoming().filter(category=event.category)
                    .exclude(pk=event.pk).order_by('starts_at')[:3]),
     })
+
+
+# ------------------------------------------------------- activities and gallery
+def activity_list(request, category):
+    titles = dict(Activity.CATEGORY_CHOICES)
+    if category not in titles:
+        raise Http404
+    page = Paginator(Activity.objects.published().filter(category=category), 9)
+    return render(request, 'core/activity_list.html', {
+        'title': titles[category], 'page_obj': page.get_page(request.GET.get('page'))})
+
+
+def activity_detail(request, slug):
+    item = get_object_or_404(Activity.objects.published(), slug=slug)
+    return render(request, 'core/activity_detail.html', {'item': item})
+
+
+def gallery(request):
+    page = Paginator(GalleryPhoto.objects.filter(is_published=True), 24)
+    return render(request, 'core/gallery.html', {
+        'page_obj': page.get_page(request.GET.get('page'))})
+
+
+# ------------------------------------------------------------- forgot password
+CODE_MINUTES, CODE_TRIES = 15, 5
+
+
+def _send_reset_code(user):
+    """Email a new code, at most once a minute. Errors are logged, not shown,
+    so the page never reveals whether an account exists."""
+    now = timezone.now()
+    old = PasswordResetCode.objects.filter(user=user).first()
+    if old and now - old.created_at < timedelta(seconds=60):
+        return
+    code = make_signup_code()[4:]
+    PasswordResetCode.objects.update_or_create(user=user, defaults={
+        'code_hash': make_password(normalize_code(code)), 'created_at': now, 'attempts': 0})
+    try:
+        send_mail('Your BSB password reset code',
+                  f'Hello {user.get_username()},\n\nYour password reset code is: {code}\n\n'
+                  f'It works once and expires in {CODE_MINUTES} minutes. If you did not ask '
+                  'for it, ignore this email.\n', None, [user.email])
+    except Exception:
+        logging.getLogger(__name__).exception('Could not send password reset email')
+
+
+def forgot_password(request):
+    if request.method == 'POST':
+        # signed-in members can only send to their own address
+        if request.user.is_authenticated:
+            email = request.user.email
+        else:
+            email = request.POST.get('email', '').strip()
+        user = User.objects.filter(email__iexact=email, is_active=True).first() if email else None
+        if user:
+            _send_reset_code(user)
+        request.session['reset_email'] = email
+        return redirect('core:reset_password')
+    return render(request, 'core/forgot_password.html')
+
+
+def reset_password(request):
+    email = request.session.get('reset_email', '')
+    error, errors = '', []
+    if request.method == 'POST':
+        email = request.POST.get('email', '').strip()
+        row = PasswordResetCode.objects.filter(
+            user__email__iexact=email, user__is_active=True,
+            created_at__gte=timezone.now() - timedelta(minutes=CODE_MINUTES),
+            attempts__lt=CODE_TRIES).select_related('user').first() if email else None
+        if row and check_password(normalize_code(request.POST.get('code')), row.code_hash):
+            password = request.POST.get('password1', '')
+            if password != request.POST.get('password2'):
+                error = 'The two passwords do not match.'
+            else:
+                try:
+                    validate_password(password, row.user)
+                except ValidationError as exc:
+                    errors = exc.messages
+                else:
+                    row.user.set_password(password)
+                    row.user.save()
+                    row.delete()
+                    request.session.pop('reset_email', None)
+                    if request.user.is_authenticated:
+                        update_session_auth_hash(request, row.user)
+                        return redirect(reverse('core:settings') + '?password_changed=1')
+                    return redirect(reverse('core:signin') + '?reset=1')
+        else:
+            if row:
+                row.attempts += 1
+                row.save(update_fields=['attempts'])
+            error = 'That code is wrong or has expired. You can request a new one.'
+    return render(request, 'core/reset_password.html', {
+        'email': email, 'error': error, 'errors': errors})

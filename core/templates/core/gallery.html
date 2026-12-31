@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gallery | BSB{% endblock %}
+{% block extra_css %}{% include 'core/_profile_css.html' %}{% endblock %}
+{% block content %}
+<section class="section-top" style="background-image:url({% static 'img/bg/section-top.png' %});background-size:cover;background-position:center;">
+ <div class="container text-center"><div class="section-top-title"><h1>Gallery</h1></div></div>
+</section>
+<style>.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}.gl figure{margin:0}.gl img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}</style>
+<section class="section-padding"><div class="container">
+{% if page_obj.object_list %}<div class="gl">{% for p in page_obj %}<figure><a href="{{ p.image.url }}" target="_blank" rel="noopener"><img src="{{ p.image.url }}" alt="{{ p.caption|default:'Society photo' }}" loading="lazy"></a>{% if p.caption %}<figcaption class="mt-2">{{ p.caption }}</figcaption>{% endif %}</figure>{% endfor %}</div>
+{% else %}<p class="text-center">No photos have been added yet.</p>{% endif %}{% if page_obj.paginator.num_pages > 1 %}<p class="text-center mt-4">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a> {% endif %}Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}{% if page_obj.has_next %} <a href="?page={{ page_obj.next_page_number }}">Next &raquo;</a>{% endif %}</p>{% endif %}</div></section>
+{% endblock %}

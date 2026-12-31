@@ -48,6 +48,11 @@
 				<div class="pf-card">
 					<h3>Password</h3>
 					<a class="pf-btn ghost" href="{% url 'core:password_change' %}">Change password</a>
+					<form method="post" action="{% url 'core:forgot_password' %}" class="mt-3">
+						{% csrf_token %}
+						<p class="pf-muted">Forgot your current password? We will email a reset code to {{ user.email }}.</p>
+						<button type="submit" class="pf-btn ghost">Email me a reset code</button>
+					</form>
 				</div>
 
 				<div class="pf-card">

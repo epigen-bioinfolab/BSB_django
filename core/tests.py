@@ -652,9 +652,9 @@ class HomeAndAboutTests(TestCase):
         for title in ('Research Collaboration', 'Training &amp; Workshops', 'Policy &amp; Advocacy'):
             self.assertIn(title, html)
 
-    def test_about_has_three_founding_committee_cards(self):
+    def test_about_has_five_founding_committee_cards(self):
         html = self.client.get('/about/').content.decode()
-        self.assertEqual(html.count('class="fc-card"'), 3)
+        self.assertEqual(html.count('class="fc-card"'), 5)
         self.assertNotIn('img/team/1.png', html)
 
 
@@ -667,10 +667,10 @@ class CommitteePageTests(TestCase):
     founding_url = '/members/founding-member/'
     executive_url = '/members/executive-committee/'
 
-    def test_founding_page_has_three_cards_with_placeholder_photo(self):
+    def test_founding_page_has_five_cards_with_placeholder_photo(self):
         html = self.client.get(self.founding_url).content.decode()
-        self.assertEqual(html.count('class="fc-card"'), 3)
-        self.assertEqual(html.count('img/team/placeholder.svg'), 3)
+        self.assertEqual(html.count('class="fc-card"'), 5)
+        self.assertEqual(html.count('img/team/placeholder.svg'), 5)
         for role in ('Convener', 'Joint Convener', 'General Secretary'):
             self.assertIn(role, html)
 
@@ -723,7 +723,7 @@ class CommitteePageTests(TestCase):
         e.save()
         html = self.client.get(self.founding_url).content.decode()
         self.assertIn('committee/real.jpg', html)
-        self.assertEqual(html.count('img/team/placeholder.svg'), 2)
+        self.assertEqual(html.count('img/team/placeholder.svg'), 4)
 
     def test_about_page_shows_the_same_founding_entries(self):
         e = CommitteeMember.objects.filter(group='founding').first()
@@ -731,7 +731,7 @@ class CommitteePageTests(TestCase):
         e.save()
         html = self.client.get('/about/').content.decode()
         self.assertIn('Prof. Founder One', html)
-        self.assertEqual(html.count('class="fc-card"'), 3)
+        self.assertEqual(html.count('class="fc-card"'), 5)
 
     def test_empty_group_says_to_be_announced(self):
         CommitteeMember.objects.filter(group='executive').delete()

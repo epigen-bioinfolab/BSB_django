@@ -114,11 +114,18 @@ class SitePublicationAdmin(admin.ModelAdmin):
 
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ('title', 'starts_at', 'venue', 'is_published')
-    list_filter = ('is_published',)
+    list_display = ('title', 'category', 'mode', 'starts_at', 'venue', 'is_published')
+    list_filter = ('category', 'mode', 'is_published')
     search_fields = ('title', 'summary', 'body', 'venue')
     prepopulated_fields = {'slug': ('title',)}
     date_hierarchy = 'starts_at'
+    fieldsets = (
+        (None, {'fields': ('title', 'slug', 'category', 'summary', 'body', 'image')}),
+        ('When and where', {'fields': ('starts_at', 'ends_at', 'mode', 'venue')}),
+        ('Online meeting (Zoom, Meet, Teams)', {
+            'fields': ('meeting_link', 'meeting_details', 'link_members_only')}),
+        ('Registration and visibility', {'fields': ('registration_link', 'is_published')}),
+    )
 
 
 @admin.action(description='Mark selected messages as handled')

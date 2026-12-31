@@ -1,7 +1,22 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Events{% endblock %}
+{% block title %}{{ heading }}{% endblock %}
+
+{% block extra_css %}
+<style>
+	.pub-tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:18px; }
+	.pub-tabs a { padding:7px 18px; border:1px solid #0e5ca6; border-radius:30px; color:#0e5ca6; font-size:14px; }
+	.pub-tabs a:hover, .pub-tabs a.active { background:#0e5ca6; color:#fff; }
+	.ev-when { display:flex; justify-content:center; gap:26px; margin:0 0 26px; border-bottom:1px solid #e3e9f2; }
+	.ev-when a { padding:10px 4px; margin-bottom:-1px; border-bottom:3px solid transparent; color:#667085; font:500 15px 'Poppins',sans-serif; }
+	.ev-when a:hover { color:#0e5ca6; }
+	.ev-when a.active { color:#0e5ca6; border-bottom-color:#ffaa17; }
+	.ev-chip { display:inline-block; margin:0 6px 6px 0; padding:3px 12px; border-radius:30px; background:#e8f0f9; color:#0e5ca6; font:500 12.5px 'Poppins',sans-serif; letter-spacing:.3px; }
+	.ev-chip.online { background:#e7f6ec; color:#0f7a3a; }
+	.ev-chip.hybrid { background:#fff3dc; color:#a56300; }
+</style>
+{% endblock %}
 
 {% block content %}
 
@@ -11,7 +26,7 @@
 				<div class="row">
 				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
 					<div class="section-top-title">
-						<h1>Events</h1>
+						<h1>{{ heading }}</h1>
 					</div>
 				  </div><!--- END COL -->
 				</div><!--- END ROW -->
@@ -19,48 +34,69 @@
 		</section>
 		<!-- END SECTION TOP -->
 
-		<!-- START EVENTS LIST -->
-		<section class="portfolio_project_area section-padding">
+		<!-- EVENTS -->
+		<section class="blog_area section-padding">
 			<div class="container">
-				<div class="section-title text-center">
-					<h2>Upcoming Events</h2>
+				<div class="pub-tabs">
+					<a href="{% url 'core:events' %}{% if extra_query %}?{{ extra_query|slice:"1:" }}{% endif %}"{% if not category %} class="active"{% endif %}>All</a>
+					{% for slug, label in tabs %}
+					<a href="{% url 'core:event_category' slug %}{% if extra_query %}?{{ extra_query|slice:"1:" }}{% endif %}"{% if category == slug %} class="active"{% endif %}>{{ label }}</a>
+					{% endfor %}
 				</div>
-				<div class="row">
-				{% for event in upcoming %}
-				  <div class="col-lg-12 col-sm-12 col-xs-12">
-					<div class="single_project">
-						<a href="{% url 'core:event_detail' event.slug %}"><img src="{{ event.image_url }}" class="img-fluid" alt="{{ event.title }}" /></a>
-						<h1>{{ forloop.counter|stringformat:"02d" }}</h1>
-						<h2><a href="{% url 'core:event_detail' event.slug %}">{{ event.title }}</a></h2>
-						<p>{{ event.date_display }}{% if event.venue %} | {{ event.venue }}{% endif %}{% if event.summary %}<br />{{ event.summary }}{% endif %}</p>
-						<a class="btn_one" href="{% url 'core:event_detail' event.slug %}">View Details</a>
+				<div class="ev-when">
+					<a href="?when=upcoming{{ tab_query }}"{% if when == 'upcoming' %} class="active"{% endif %}>Upcoming ({{ upcoming_count }})</a>
+					<a href="?when=past{{ tab_query }}"{% if when == 'past' %} class="active"{% endif %}>Past ({{ past_count }})</a>
+				</div>
+				<div class="row justify-content-center mb-4">
+					<div class="col-lg-6 col-md-8 col-sm-12 text-center">
+						<form method="get" class="blog_search">
+							<input type="hidden" name="when" value="{{ when }}">
+							<input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Type & Press Enter">
+						</form>
+						{% if q %}<p class="mt-3">Showing results for &ldquo;{{ q }}&rdquo; &middot; <a href="?when={{ when }}">Clear</a></p>{% endif %}
 					</div>
-				  </div><!--- END COL -->
-				{% empty %}
-				  <div class="col-lg-12 text-center"><p>No upcoming events at the moment. Please check back soon.</p></div>
-				{% endfor %}
-				</div><!--- END ROW -->
+				</div>
+				<div class="row text-center">
+					{% for event in page_obj %}
+					<div class="col-lg-4 col-sm-6 col-xs-12 wow fadeInUp" data-wow-duration="1s" data-wow-delay="0.1s" data-wow-offset="0">
+						{% include 'core/_event_card.html' %}
+					</div><!-- END COL -->
+					{% empty %}
+					<div class="col-lg-12">
+						{% if q %}<p>Nothing matches your search.</p>
+						{% elif when == 'upcoming' %}<p>No upcoming {{ heading|lower }} at the moment.{% if past_count %} <a href="?when=past">See past events</a>.{% endif %}</p>
+						{% else %}<p>No past {{ heading|lower }} yet.</p>{% endif %}
+					</div>
+					{% endfor %}
+				</div><!-- END ROW -->
 
-				{% if past %}
-				<div class="section-title text-center mt-5">
-					<h2>Past Events</h2>
-				</div>
-				<div class="row">
-				{% for event in past %}
-				  <div class="col-lg-12 col-sm-12 col-xs-12">
-					<div class="single_project">
-						<a href="{% url 'core:event_detail' event.slug %}"><img src="{{ event.image_url }}" class="img-fluid" alt="{{ event.title }}" /></a>
-						<h1>{{ forloop.counter|stringformat:"02d" }}</h1>
-						<h2><a href="{% url 'core:event_detail' event.slug %}">{{ event.title }}</a></h2>
-						<p>{{ event.date_display }}{% if event.venue %} | {{ event.venue }}{% endif %}{% if event.summary %}<br />{{ event.summary }}{% endif %}</p>
-						<a class="btn_one" href="{% url 'core:event_detail' event.slug %}">View Details</a>
-					</div>
-				  </div><!--- END COL -->
-				{% endfor %}
-				</div><!--- END ROW -->
+				{% if page_obj.paginator.num_pages > 1 %}
+				<nav aria-label="Event pages" class="mt-4">
+					<ul class="pagination justify-content-center">
+						{% if page_obj.has_previous %}
+						<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{{ extra_query }}">&laquo; Previous</a></li>
+						{% else %}
+						<li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>
+						{% endif %}
+						{% for p in page_range %}
+							{% if p == page_obj.paginator.ELLIPSIS %}
+							<li class="page-item disabled"><span class="page-link">{{ p }}</span></li>
+							{% elif p == page_obj.number %}
+							<li class="page-item active" aria-current="page"><span class="page-link">{{ p }}</span></li>
+							{% else %}
+							<li class="page-item"><a class="page-link" href="?page={{ p }}{{ extra_query }}">{{ p }}</a></li>
+							{% endif %}
+						{% endfor %}
+						{% if page_obj.has_next %}
+						<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{{ extra_query }}">Next &raquo;</a></li>
+						{% else %}
+						<li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+						{% endif %}
+					</ul>
+				</nav>
 				{% endif %}
 			</div><!--- END CONTAINER -->
 		</section>
-		<!-- END EVENTS LIST -->
+		<!-- END EVENTS -->
 
 {% endblock %}

@@ -70,8 +70,14 @@
 					<li {% if u == 'news' or u == 'news_detail' %}class="active"{% endif %}>
 					  <a href="{% url 'core:news' %}" class="nav-link">News</a>
 					</li>
-					<li {% if u == 'events' %}class="active"{% endif %}>
+					<li class="has-children {% if u == 'events' or u == 'event_category' or u == 'event_detail' %}active{% endif %}">
 					  <a href="{% url 'core:events' %}" class="nav-link">Events</a>
+					  <ul class="dropdown">
+						<li><a href="{% url 'core:event_category' 'seminar' %}" class="nav-link">Seminar</a></li>
+						<li><a href="{% url 'core:event_category' 'workshop' %}" class="nav-link">Workshop</a></li>
+						<li><a href="{% url 'core:event_category' 'user-group-meeting' %}" class="nav-link">User Group Meeting</a></li>
+						<li><a href="{% url 'core:event_category' 'conference' %}" class="nav-link">Conference</a></li>
+					  </ul>
 					</li>
 					<li {% if u == 'contact' %}class="active"{% endif %}><a class="nav-link" href="{% url 'core:contact' %}">Contact</a></li>
 					{% if user.is_authenticated %}

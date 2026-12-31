@@ -1,0 +1,16 @@
+<div class="home_single_blog">
+	<a href="{% url 'core:event_detail' event.slug %}"><img src="{{ event.image_url }}" class="img-fluid" alt="{{ event.title }}" /></a>
+	<div class="home_blog_content">
+		<div class="blog_title_info">
+			<div>
+				<span class="ev-chip">{{ event.category_label }}</span>
+				{% if event.mode == 'online' %}<span class="ev-chip online">Online</span>{% elif event.mode == 'hybrid' %}<span class="ev-chip hybrid">In person + online</span>{% endif %}
+			</div>
+			<h2><a href="{% url 'core:event_detail' event.slug %}">{{ event.title }}</a></h2>
+			<span>{{ event.date_display }}</span>
+			{% if event.venue %}<span>{{ event.venue }}</span>{% elif event.mode == 'online' %}<span>Online</span>{% endif %}
+		</div>
+		{% if event.summary %}<p>{{ event.summary|truncatewords:25 }}</p>{% endif %}
+		<a class="home_b_btn" href="{% url 'core:event_detail' event.slug %}">View Details</a>
+	</div>
+</div>

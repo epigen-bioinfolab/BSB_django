@@ -338,16 +338,67 @@ def publication_detail(request, slug):
 
 
 # --------------------------------------------------------------------- events
-def event_list(request):
+EVENTS_PER_PAGE = 9
+
+
+def event_list(request, category=None):
+    plurals = Event.CATEGORY_PLURALS
+    if category is not None and category not in plurals:
+        raise Http404
+    when = 'past' if request.GET.get('when') == 'past' else 'upcoming'
+
+    base = Event.objects.published()
+    if category:
+        base = base.filter(category=category)
+    q = request.GET.get('q', '').strip()
+    if q:
+        base = base.filter(Q(title__icontains=q) | Q(summary__icontains=q)
+                           | Q(body__icontains=q) | Q(venue__icontains=q))
+    upcoming_count = base.upcoming().count()
+    past_count = base.past().count()
+    if when == 'past':
+        items = base.past().order_by('-starts_at')
+    else:
+        items = base.upcoming().order_by('starts_at')
+
+    paginator = Paginator(items, EVENTS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    page_range = paginator.get_elided_page_range(
+        page_obj.number, on_each_side=1, on_ends=1)
+    params = request.GET.copy()
+    params.pop('page', None)
+    extra_query = f'&{params.urlencode()}' if params else ''
+    tab_params = request.GET.copy()
+    tab_params.pop('page', None)
+    tab_params.pop('when', None)
+    tab_query = f'&{tab_params.urlencode()}' if tab_params else ''
+
     return render(request, 'core/events.html', {
-        'upcoming': Event.objects.upcoming().order_by('starts_at'),
-        'past': Event.objects.past(),
+        'page_obj': page_obj,
+        'page_range': page_range,
+        'category': category,
+        'heading': plurals.get(category, 'Events'),
+        'tabs': list(plurals.items()),
+        'when': when,
+        'q': q,
+        'upcoming_count': upcoming_count,
+        'past_count': past_count,
+        'extra_query': extra_query,
+        'tab_query': tab_query,
     })
 
 
 def event_detail(request, slug):
     event = get_object_or_404(Event.objects.published(), slug=slug)
+    upcoming = event.is_upcoming
+    has_link = bool(event.meeting_link) and upcoming
+    show_link = has_link and (not event.link_members_only or request.user.is_authenticated)
     return render(request, 'core/event_detail.html', {
         'event': event,
-        'others': Event.objects.upcoming().exclude(pk=event.pk).order_by('starts_at')[:3],
+        'upcoming': upcoming,
+        'show_meeting_link': show_link,
+        'meeting_link_locked': has_link and not show_link,
+        'category_plural': Event.CATEGORY_PLURALS[event.category],
+        'others': (Event.objects.upcoming().filter(category=event.category)
+                   .exclude(pk=event.pk).order_by('starts_at')[:3]),
     })

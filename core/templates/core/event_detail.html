@@ -5,9 +5,19 @@
 
 {% block extra_css %}
 <style>
-	.news-meta { margin: 10px 0 20px; color:#888; }
-	.news-meta span { margin-right:15px; display:inline-block; }
+	.news-meta { margin: 10px 0 20px; color:#667085; }
+	.news-meta span { margin-right:18px; display:inline-block; }
 	.post-slide-blog h2 { margin-top:25px; }
+	.ev-chip { display:inline-block; margin:0 6px 6px 0; padding:3px 12px; border-radius:30px; background:#e8f0f9; color:#0e5ca6; font:500 12.5px 'Poppins',sans-serif; letter-spacing:.3px; }
+	.ev-chip.online { background:#e7f6ec; color:#0f7a3a; }
+	.ev-chip.hybrid { background:#fff3dc; color:#a56300; }
+	.ev-join { margin:26px 0 8px; padding:20px 22px; border:1px solid #cfe7d7; border-left:5px solid #0f7a3a; border-radius:8px; background:#f4fbf6; }
+	.ev-join .note { margin:10px 0 0; color:#3d4657; }
+	.ev-lock { margin:26px 0 8px; padding:16px 20px; border:1px solid #e3e9f2; border-left:5px solid #ffaa17; border-radius:8px; background:#fffaf0; }
+	.ev-btn { display:inline-block; margin:0 10px 10px 0; padding:12px 30px; border-radius:40px; background:#0e5ca6; color:#fff !important; font:600 15px 'Poppins',sans-serif; }
+	.ev-btn:hover { background:#0a4a87; }
+	.ev-btn.zoom { background:#0f7a3a; }
+	.ev-btn.zoom:hover { background:#0b602e; }
 </style>
 {% endblock %}
 
@@ -19,7 +29,7 @@
 				<div class="row">
 				  <div class="col-lg-12 col-sm-12 col-xs-12 text-center">
 					<div class="section-top-title">
-						<h1>Events</h1>
+						<h1>{{ category_plural }}</h1>
 					</div>
 				  </div><!--- END COL -->
 				</div><!--- END ROW -->
@@ -37,28 +47,46 @@
 								<img src="{{ event.image_url }}" class="img-fluid" alt="{{ event.title }}" />
 							</div>
 							<h2>{{ event.title }}</h2>
+							<p style="margin:6px 0 0">
+								<a class="ev-chip" href="{% url 'core:event_category' event.category %}">{{ event.category_label }}</a>
+								{% if event.mode == 'online' %}<span class="ev-chip online">Online</span>{% elif event.mode == 'hybrid' %}<span class="ev-chip hybrid">In person + online</span>{% endif %}
+								{% if not upcoming %}<span class="ev-chip">Finished</span>{% endif %}
+							</p>
 							<div class="news-meta">
 								<span><strong>When:</strong> {{ event.date_display }}</span>
-								{% if event.venue %}<span><strong>Where:</strong> {{ event.venue }}</span>{% endif %}
+								{% if event.venue %}<span><strong>Where:</strong> {{ event.venue }}</span>{% elif event.mode == 'online' %}<span><strong>Where:</strong> Online</span>{% endif %}
 							</div>
 							{% if event.summary %}<p><strong>{{ event.summary }}</strong></p>{% endif %}
+
+							{% if show_meeting_link %}
+							<div class="ev-join">
+								<a class="ev-btn zoom" href="{{ event.meeting_link }}" target="_blank" rel="noopener noreferrer">Join online</a>
+								{% if event.meeting_details %}<p class="note">{{ event.meeting_details }}</p>{% endif %}
+							</div>
+							{% elif meeting_link_locked %}
+							<div class="ev-lock">
+								The online meeting link is for members. <a href="{% url 'core:signin' %}?next={{ request.path|urlencode }}">Sign in</a> to see it, or <a href="{% url 'core:apply' %}">apply for membership</a>.
+							</div>
+							{% endif %}
+
 							{{ event.body|linebreaks }}
-							{% if event.registration_link and event.is_upcoming %}
-							<p class="mt-4"><a class="btn_one" href="{{ event.registration_link }}" target="_blank" rel="noopener">Register</a></p>
+							{% if event.registration_link and upcoming %}
+							<p class="mt-4"><a class="ev-btn" href="{{ event.registration_link }}" target="_blank" rel="noopener noreferrer">Register</a></p>
 							{% endif %}
 						</div>
-						<p class="mt-4"><a href="{% url 'core:events' %}">&larr; Back to all events</a></p>
+						<p class="mt-4"><a href="{% url 'core:event_category' event.category %}">&larr; Back to {{ category_plural }}</a> &middot; <a href="{% url 'core:events' %}">All events</a></p>
 					</div><!-- END COL-->
 
 					<div class="col-lg-4 col-sm-12 col-xs-12">
 						<div class="latest_blog wow fadeInRight">
-							<h4 class="blog_sidebar_title">Other upcoming events</h4>
+							<h4 class="blog_sidebar_title">Upcoming {{ category_plural }}</h4>
 							{% for other in others %}
 							<div class="single_latest_blog">
 								<a href="{% url 'core:event_detail' other.slug %}"><h4>{{ other.title }}</h4></a>
+								<span>{{ other.date_display }}</span>
 							</div>
 							{% empty %}
-							<p>No other upcoming events.</p>
+							<p>No other upcoming {{ category_plural|lower }}.</p>
 							{% endfor %}
 						</div>
 					</div><!-- END COL-->

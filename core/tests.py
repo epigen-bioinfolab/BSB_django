@@ -123,20 +123,34 @@ class PublicationTests(TestCase):
 class EventTests(TestCase):
     def make(self, slug, days, **kw):
         start = timezone.now() + timedelta(days=days)
+        kw.setdefault('category', 'seminar')
         return Event.objects.create(title=slug.title(), slug=slug, starts_at=start, **kw)
 
-    def test_upcoming_and_past_are_separated(self):
+    def listing(self, url='/events/', **params):
+        return self.client.get(url, params)
+
+    def test_upcoming_is_the_default_and_past_is_a_tab(self):
         self.make('coming', 10)
         self.make('gone', -10)
-        r = self.client.get(reverse('core:events'))
-        self.assertEqual([e.slug for e in r.context['upcoming']], ['coming'])
-        self.assertEqual([e.slug for e in r.context['past']], ['gone'])
+        r = self.listing()
+        self.assertEqual([e.slug for e in r.context['page_obj']], ['coming'])
+        r = self.listing(when='past')
+        self.assertEqual([e.slug for e in r.context['page_obj']], ['gone'])
+        self.assertEqual((r.context['upcoming_count'], r.context['past_count']), (1, 1))
+
+    def test_upcoming_soonest_first_and_past_latest_first(self):
+        self.make('later', 20)
+        self.make('sooner', 5)
+        self.make('old', -30)
+        self.make('older', -90)
+        self.assertEqual([e.slug for e in self.listing().context['page_obj']], ['sooner', 'later'])
+        self.assertEqual([e.slug for e in self.listing(when='past').context['page_obj']],
+                         ['old', 'older'])
 
     def test_unpublished_event_is_hidden(self):
         self.make('secret', 5, is_published=False)
-        self.assertNotContains(self.client.get(reverse('core:events')), 'Secret')
-        self.assertEqual(
-            self.client.get(reverse('core:event_detail', args=['secret'])).status_code, 404)
+        self.assertNotContains(self.listing(), 'Secret')
+        self.assertEqual(self.client.get('/events/secret/').status_code, 404)
 
     def test_event_in_progress_counts_as_upcoming(self):
         e = self.make('ongoing', -1)
@@ -144,6 +158,78 @@ class EventTests(TestCase):
         e.save()
         self.assertIn(e, Event.objects.upcoming())
 
+    def test_event_without_end_time_stays_upcoming_until_the_end_of_its_day(self):
+        earlier_today = timezone.localtime().replace(hour=0, minute=5)
+        e = Event.objects.create(title='Webinar', slug='webinar', starts_at=earlier_today)
+        self.assertTrue(e.is_upcoming)
+        self.assertIn(e, Event.objects.upcoming())
+        yesterday = Event.objects.create(title='Old', slug='old', starts_at=earlier_today - timedelta(days=1))
+        self.assertFalse(yesterday.is_upcoming)
+        self.assertIn(yesterday, Event.objects.past())
+
+    def test_empty_state(self):
+        self.assertContains(self.listing(), 'No upcoming events')
+
+    # ---- categories
+    def test_menu_has_the_four_categories(self):
+        html = self.client.get('/').content.decode()
+        for slug, label in (('seminar', 'Seminar'), ('workshop', 'Workshop'),
+                            ('user-group-meeting', 'User Group Meeting'), ('conference', 'Conference')):
+            self.assertIn(f'/events/{slug}/', html)
+            self.assertIn(f'>{label}</a>', html)
+
+    def test_category_pages_filter_and_have_their_own_heading(self):
+        self.make('talk', 3, category='seminar')
+        self.make('lab', 4, category='workshop')
+        r = self.listing('/events/workshop/')
+        self.assertEqual([e.slug for e in r.context['page_obj']], ['lab'])
+        self.assertContains(r, 'Workshops')
+        self.assertEqual(self.listing('/events/user-group-meeting/').status_code, 200)
+        self.assertEqual(self.listing('/events/conference/').status_code, 200)
+
+    def test_category_urls_do_not_swallow_event_urls(self):
+        e = self.make('agm-2027', 5)
+        self.assertEqual(self.client.get('/events/agm-2027/').status_code, 200)
+        self.assertEqual(e.get_absolute_url(), '/events/agm-2027/')
+
+    def test_an_event_cannot_use_a_category_name_as_its_address(self):
+        from django.core.exceptions import ValidationError
+        e = Event(title='X', slug='seminar', starts_at=timezone.now())
+        with self.assertRaises(ValidationError):
+            e.full_clean()
+
+    def test_end_must_be_after_start(self):
+        from django.core.exceptions import ValidationError
+        now = timezone.now()
+        e = Event(title='X', slug='x', starts_at=now, ends_at=now - timedelta(hours=1))
+        with self.assertRaises(ValidationError):
+            e.full_clean()
+
+    # ---- pagination and search
+    def test_list_is_paginated_with_nine_per_page(self):
+        for i in range(12):
+            self.make(f'e{i:02d}', i + 1)
+        r = self.listing()
+        self.assertEqual(len(r.context['page_obj']), 9)
+        self.assertContains(r, 'Next &raquo;')
+        r2 = self.listing(page=2)
+        self.assertEqual(len(r2.context['page_obj']), 3)
+        self.assertEqual(self.listing(page=99).context['page_obj'].number, 2)   # clamps, no 404
+
+    def test_pagination_keeps_the_filter_in_its_links(self):
+        for i in range(10):
+            self.make(f'w{i}', i + 1, category='workshop')
+        r = self.listing('/events/workshop/', when='upcoming')
+        self.assertContains(r, 'page=2&amp;when=upcoming')
+
+    def test_search(self):
+        self.make('alpha', 3, summary='genomics bootcamp')
+        self.make('beta', 4, summary='annual dinner')
+        r = self.listing(q='genomics')
+        self.assertContains(r, 'Alpha')
+        self.assertNotContains(r, 'Beta')
+
+    # ---- detail page and online meetings
     def test_detail_shows_venue_and_register_button_only_when_upcoming(self):
         e = self.make('conf', 5, venue='TSC, DU', registration_link='https://example.com/reg')
         r = self.client.get(e.get_absolute_url())
@@ -151,9 +237,51 @@ class EventTests(TestCase):
         self.assertContains(r, 'https://example.com/reg')
         old = self.make('old-conf', -5, registration_link='https://example.com/old')
         self.assertNotContains(self.client.get(old.get_absolute_url()), 'https://example.com/old')
+        self.assertContains(self.client.get(old.get_absolute_url()), 'Finished')
 
-    def test_empty_state(self):
-        self.assertContains(self.client.get(reverse('core:events')), 'No upcoming events')
+    def test_zoom_link_shows_a_join_button_with_details(self):
+        e = self.make('webinar', 2, mode='online', meeting_link='https://zoom.us/j/123',
+                      meeting_details='Meeting ID 123, passcode 2468')
+        r = self.client.get(e.get_absolute_url())
+        self.assertContains(r, 'href="https://zoom.us/j/123"')
+        self.assertContains(r, 'Join online')
+        self.assertContains(r, 'passcode 2468')
+        self.assertContains(r, 'rel="noopener noreferrer"')
+
+    def test_link_disappears_once_the_event_is_over(self):
+        e = self.make('done', -3, mode='online', meeting_link='https://zoom.us/j/999')
+        self.assertNotContains(self.client.get(e.get_absolute_url()), 'zoom.us/j/999')
+
+    def test_members_only_link_is_hidden_from_visitors_and_shown_after_sign_in(self):
+        e = self.make('closed', 2, mode='online', meeting_link='https://zoom.us/j/555',
+                      meeting_details='passcode 1111', link_members_only=True)
+        r = self.client.get(e.get_absolute_url())
+        self.assertNotContains(r, 'zoom.us/j/555')
+        self.assertNotContains(r, 'passcode 1111')
+        self.assertContains(r, 'Sign in')
+        self.assertContains(r, '/signin/?next=/events/closed/')
+        self.client.force_login(User.objects.create_user('mem', 'm@example.com', 'x-pass-12345'))
+        r = self.client.get(e.get_absolute_url())
+        self.assertContains(r, 'zoom.us/j/555')
+        self.assertContains(r, 'passcode 1111')
+
+    def test_meeting_link_never_appears_in_the_list(self):
+        self.make('hidden-link', 2, mode='online', meeting_link='https://zoom.us/j/777')
+        self.assertNotContains(self.listing(), 'zoom.us/j/777')
+
+    def test_online_badge_shows_on_cards(self):
+        self.make('web', 2, mode='online')
+        self.make('mixed', 3, mode='hybrid')
+        html = self.listing().content.decode()
+        self.assertIn('ev-chip online', html)
+        self.assertIn('In person + online', html)
+
+    def test_admin_event_form_has_the_new_fields(self):
+        admin = User.objects.create_superuser('boss', 'b@example.com', 'pw-12345-xyz')
+        self.client.force_login(admin)
+        html = self.client.get(reverse('admin:core_event_add')).content.decode()
+        for name in ('category', 'mode', 'meeting_link', 'meeting_details', 'link_members_only'):
+            self.assertIn(f'name="{name}"', html)
 
 
 class SiteWideTests(TestCase):
@@ -483,6 +611,15 @@ class HomeAndAboutTests(TestCase):
         self.assertNotIn('img/icon/', html)
         self.assertNotIn("[Member's quote", html)
         self.assertNotIn('long established fact', html)
+
+    def test_first_screen_uses_the_hero_picture_with_title_and_two_buttons(self):
+        html = self.client.get('/').content.decode()
+        self.assertIn('img/bg/home-hero.jpg', html)
+        self.assertIn('class="hm-hero"', html)
+        self.assertIn('<small>Welcome to</small><span>Bangladesh Society for Bioinformatics</span>', html)
+        import re
+        self.assertEqual(len(re.findall(r'class="hm-btn(?: ghost)?"', html)), 3)   # Apply, About, Join band
+        self.assertNotIn('hm-helix', html)
 
     def test_what_we_do_has_six_linked_cards(self):
         html = self.client.get('/').content.decode()

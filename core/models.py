@@ -2,6 +2,7 @@ import re
 import secrets
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.signals import post_save
@@ -356,10 +357,13 @@ class EventQuerySet(models.QuerySet):
         return self.filter(is_published=True)
 
     def upcoming(self):
-        """Not finished yet: ends in the future, or (no end time) starts in the future."""
+        """Not finished yet. With an end time, it must end in the future; without one,
+        the event counts as running until the end of the day it starts on."""
         now = timezone.now()
+        today_start = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
         return self.published().filter(
-            models.Q(ends_at__gte=now) | models.Q(ends_at__isnull=True, starts_at__gte=now))
+            models.Q(ends_at__gte=now)
+            | models.Q(ends_at__isnull=True, starts_at__gte=today_start))
 
     def past(self):
         upcoming_ids = self.upcoming().values('pk')
@@ -367,10 +371,34 @@ class EventQuerySet(models.QuerySet):
 
 
 class Event(models.Model):
+    SEMINAR, WORKSHOP, USER_GROUP, CONFERENCE = (
+        'seminar', 'workshop', 'user-group-meeting', 'conference')
+    CATEGORY_CHOICES = [
+        (SEMINAR, 'Seminar'),
+        (WORKSHOP, 'Workshop'),
+        (USER_GROUP, 'User Group Meeting'),
+        (CONFERENCE, 'Conference'),
+    ]
+    CATEGORY_PLURALS = {
+        SEMINAR: 'Seminars',
+        WORKSHOP: 'Workshops',
+        USER_GROUP: 'User Group Meetings',
+        CONFERENCE: 'Conferences',
+    }
+    IN_PERSON, ONLINE, HYBRID = 'in_person', 'online', 'hybrid'
+    MODE_CHOICES = [
+        (IN_PERSON, 'In person'),
+        (ONLINE, 'Online (Zoom or similar)'),
+        (HYBRID, 'In person and online'),
+    ]
+
     title = models.CharField(max_length=200)
     slug = models.SlugField(
         max_length=200, unique=True,
         help_text='Used in the web address, e.g. "agm-2027" gives /events/agm-2027/.')
+    category = models.CharField(max_length=20, choices=CATEGORY_CHOICES, default=SEMINAR)
+    mode = models.CharField(
+        'how it is held', max_length=10, choices=MODE_CHOICES, default=IN_PERSON)
     summary = models.CharField(
         max_length=300, blank=True, help_text='Short text shown on the events list.')
     body = models.TextField(
@@ -380,6 +408,16 @@ class Event(models.Model):
     starts_at = models.DateTimeField(help_text='Date and time the event starts.')
     ends_at = models.DateTimeField(
         null=True, blank=True, help_text='Optional. Leave empty for a single-time event.')
+    meeting_link = models.URLField(
+        'online meeting link', blank=True,
+        help_text='Zoom, Google Meet or Teams link. Shows a "Join online" button while '
+                  'the event has not finished.')
+    meeting_details = models.CharField(
+        max_length=200, blank=True,
+        help_text='Optional, shown next to the button, e.g. "Meeting ID 123 456 7890, passcode 2468".')
+    link_members_only = models.BooleanField(
+        'meeting link for signed-in members only', default=False,
+        help_text='Tick so only people signed in to the site see the link and passcode.')
     registration_link = models.URLField(
         blank=True, help_text='Optional. Shows a "Register" button on the event page.')
     is_published = models.BooleanField(
@@ -393,6 +431,14 @@ class Event(models.Model):
     def __str__(self):
         return self.title
 
+    def clean(self):
+        super().clean()
+        if self.slug in dict(self.CATEGORY_CHOICES):
+            raise ValidationError({'slug': f'"{self.slug}" is reserved for the {self.slug} '
+                                           'menu page. Please use a different address.'})
+        if self.ends_at and self.starts_at and self.ends_at < self.starts_at:
+            raise ValidationError({'ends_at': 'The end must be after the start.'})
+
     def get_absolute_url(self):
         return reverse('core:event_detail', args=[self.slug])
 
@@ -403,10 +449,24 @@ class Event(models.Model):
         return static('img/activities/1.jpeg')
 
     @property
+    def effective_end(self):
+        """The end time, or the end of the start day when none was given."""
+        if self.ends_at:
+            return self.ends_at
+        start = timezone.localtime(self.starts_at)
+        return start.replace(hour=23, minute=59, second=59, microsecond=0)
+
+    @property
     def is_upcoming(self):
-        now = timezone.now()
-        end = self.ends_at or self.starts_at
-        return end >= now
+        return self.effective_end >= timezone.now()
+
+    @property
+    def category_label(self):
+        return self.get_category_display()
+
+    @property
+    def is_online(self):
+        return self.mode in (self.ONLINE, self.HYBRID)
 
     @property
     def date_display(self):

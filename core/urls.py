@@ -1,10 +1,26 @@
 from django.contrib.auth.views import LoginView, LogoutView
-from django.urls import path
+from django.urls import path, register_converter
 from django.views.generic import TemplateView
 from . import views
 from .forms import SignInForm, StyledPasswordChangeForm
+from .models import Event
 
 app_name = 'core'
+
+
+class EventCategoryConverter:
+    """Matches only the event categories (seminar, workshop, ...), so
+    /events/seminar/ is the Seminars list and /events/agm-2027/ is one event."""
+    regex = '|'.join(slug for slug, _ in Event.CATEGORY_CHOICES)
+
+    def to_python(self, value):
+        return value
+
+    def to_url(self, value):
+        return value
+
+
+register_converter(EventCategoryConverter, 'evcat')
 
 
 def page(route, template, name):
@@ -22,6 +38,7 @@ urlpatterns = [
     path('news/', views.news_list, name='news'),
     path('news/<slug:slug>/', views.news_detail, name='news_detail'),
     path('events/', views.event_list, name='events'),
+    path('events/<evcat:category>/', views.event_list, name='event_category'),
     path('events/<slug:slug>/', views.event_detail, name='event_detail'),
     path('publications/', views.publication_list, name='publications'),
     path('publications/item/<slug:slug>/', views.publication_detail, name='publication_detail'),

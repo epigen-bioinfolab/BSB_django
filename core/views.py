@@ -181,6 +181,9 @@ def about(request):
     })
 
 
+MEMBERS_PER_PAGE = 50
+
+
 def members(request, category):
     cat = get_object_or_404(MemberCategory, slug=category, is_active=True)
     context = {
@@ -193,9 +196,29 @@ def members(request, category):
     elif cat.static_group == MemberCategory.STATIC_EXECUTIVE:
         context['entries'] = _committee(CommitteeMember.EXECUTIVE)
     else:
-        context['members'] = (Profile.objects
-                              .filter(category=cat, status=Profile.APPROVED)
-                              .select_related('user'))
+        profiles = (Profile.objects
+                    .filter(category=cat, status=Profile.APPROVED)
+                    .select_related('user'))
+        q = request.GET.get('q', '').strip()
+        for word in q.split()[:8]:              # every word must match somewhere
+            profiles = profiles.filter(
+                Q(full_name__icontains=word) | Q(user__username__icontains=word)
+                | Q(designation__icontains=word) | Q(committee_role__icontains=word)
+                | Q(department__icontains=word) | Q(institution__icontains=word)
+                | Q(research_interests__icontains=word))
+        paginator = Paginator(profiles, MEMBERS_PER_PAGE)
+        page_obj = paginator.get_page(request.GET.get('page'))
+        params = request.GET.copy()
+        params.pop('page', None)
+        context.update({
+            'members': page_obj,
+            'page_obj': page_obj,
+            'page_range': paginator.get_elided_page_range(
+                page_obj.number, on_each_side=1, on_ends=1),
+            'total': paginator.count,
+            'q': q,
+            'extra_query': f'&{params.urlencode()}' if params else '',
+        })
     return render(request, 'core/team.html', context)
 
 

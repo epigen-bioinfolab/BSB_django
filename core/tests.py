@@ -562,23 +562,48 @@ class MemberListTests(TestCase):
         profile.save()
         return profile
 
-    def test_executive_committee_is_a_name_and_designation_table_without_photos(self):
+    def test_committee_page_uses_the_committee_role_as_designation_without_photos(self):
         p = self.member('rahim', 'Dr Rahim', 'advisory-committee',
-                        committee_role='Chief Adviser', photo='members/secret.jpg')
+                        committee_role='Chief Adviser', designation='Professor',
+                        photo='members/secret.jpg')
         html = self.client.get(reverse('core:members', args=['advisory-committee'])).content.decode()
-        self.assertIn('<th>Designation</th>', html)
+        self.assertIn('<th class="ml-des">Designation</th>', html)
         self.assertIn('Chief Adviser', html)
+        self.assertNotIn('>Professor<', html)                 # the committee role wins here
         self.assertIn(f'href="{p.get_absolute_url()}"', html)
         self.assertNotIn('secret.jpg', html)
         self.assertNotIn('<img src="/static/img/team/1.png"', html)
 
-    def test_other_categories_show_names_only(self):
-        p = self.member('karim', 'Karim Ali', 'life-member', designation='Professor')
+    def test_member_pages_are_tables_with_all_columns_and_a_profile_button(self):
+        p = self.member('karim', 'Karim Ali', 'life-member', designation='Professor',
+                        department='Biochemistry', institution='University of Dhaka',
+                        research_interests='Genomics, Proteomics', photo='members/secret.jpg')
         html = self.client.get(reverse('core:members', args=['life-member'])).content.decode()
-        self.assertIn('Karim Ali', html)
-        self.assertIn(f'href="{p.get_absolute_url()}"', html)
-        self.assertNotIn('<th>Designation</th>', html)
-        self.assertNotIn('Professor', html)
+        for heading in ('Name', 'Designation', 'Department', 'Institution',
+                        'Research Interest', 'Profile'):
+            self.assertIn(f'>{heading}</th>', html.replace('<th class="ml-des">', '<th>'))
+        for value in ('Karim Ali', 'Professor', 'Biochemistry', 'University of Dhaka',
+                      'Genomics, Proteomics'):
+            self.assertIn(value, html)
+        self.assertIn(f'<a class="ml-btn" href="{p.get_absolute_url()}">Visit Profile</a>', html)
+        self.assertNotIn('secret.jpg', html)                  # no photos in the lists
+
+    def test_student_and_general_pages_have_the_same_table(self):
+        for slug in ('general-member', 'general-member-student'):
+            html = self.client.get(reverse('core:members', args=[slug])).content.decode()
+            self.assertIn('class="ml-search"', html)
+            self.assertIn('Search', html)
+
+    def test_cells_stay_on_one_line(self):
+        html = self.client.get(reverse('core:members', args=['life-member'])).content.decode()
+        self.assertIn('white-space:nowrap', html)
+        self.assertIn('text-overflow:ellipsis', html)
+
+    def test_long_text_is_cut_with_the_full_text_in_a_tooltip(self):
+        long = 'Genomics, Proteomics, Metabolomics, Transcriptomics, Epigenomics'
+        self.member('a', 'Aaa', 'life-member', research_interests=long)
+        html = self.client.get(reverse('core:members', args=['life-member'])).content.decode()
+        self.assertIn(f'title="{long}"', html)
 
     def test_pending_members_are_hidden_and_order_is_respected(self):
         self.member('a', 'Aaa', 'advisory-committee', display_order=2, committee_role='Treasurer')
@@ -649,9 +674,16 @@ class CommitteePageTests(TestCase):
         for role in ('Convener', 'Joint Convener', 'General Secretary'):
             self.assertIn(role, html)
 
+    def test_executive_designation_column_is_wide_and_single_line(self):
+        html = self.client.get('/members/executive-committee/').content.decode()
+        self.assertIn('<th class="ml-des">Designation</th>', html)
+        self.assertIn('<td class="ml-des">General Secretary</td>', html)
+        self.assertRegex(html, r'\.ml-table \.ml-des \{ min-width:\d+px; \}')
+        self.assertIn('white-space:nowrap', html)
+
     def test_executive_page_is_a_name_and_designation_table(self):
         r = self.client.get(self.executive_url)
-        self.assertContains(r, '<th>Designation</th>')
+        self.assertContains(r, '<th class="ml-des">Designation</th>')
         self.assertEqual([e.designation for e in r.context['entries']],
                          ['President', 'Vice-President', 'General Secretary',
                           'Joint Secretary', 'Treasurer'])
@@ -908,3 +940,97 @@ class ImportNamesAdminTests(TestCase):
         self.client.post(url, {'step': 'confirm', 'count': 1, 'designation': 'NA', 'use_0': 'on',
                                'names_0': 'Founder One'})
         self.assertEqual(CommitteeMember.objects.get(name='Founder One').group, 'founding')
+
+
+
+# ================================================================ member search
+class MemberSearchTests(TestCase):
+    def setUp(self):
+        self.cat = MemberCategory.objects.get(slug='life-member')
+        rows = [
+            ('rahim', 'Dr Abdur Rahim', 'Professor', 'Biochemistry', 'University of Dhaka', 'Genomics, Proteomics'),
+            ('karima', 'Karima Begum', 'Lecturer', 'Microbiology', 'Jahangirnagar University', 'Metabarcoding'),
+            ('nasir', 'Nasir Uddin', 'Research Fellow', 'Genetic Engineering', 'BCSIR', 'Machine learning, Genomics'),
+        ]
+        for username, name, des, dept, inst, res in rows:
+            user = User.objects.create_user(username, f'{username}@example.com', 'x-pass-12345')
+            profile, _ = Profile.objects.get_or_create(user=user)
+            profile.full_name, profile.designation, profile.department = name, des, dept
+            profile.institution, profile.research_interests = inst, res
+            profile.category, profile.status = self.cat, Profile.APPROVED
+            profile.save()
+        self.url = reverse('core:members', args=['life-member'])
+
+    def names(self, **params):
+        r = self.client.get(self.url, params)
+        return sorted(m.full_name for m in r.context['members'])
+
+    def test_search_by_name(self):
+        self.assertEqual(self.names(q='karima'), ['Karima Begum'])
+
+    def test_search_by_designation(self):
+        self.assertEqual(self.names(q='lecturer'), ['Karima Begum'])
+
+    def test_search_by_department(self):
+        self.assertEqual(self.names(q='biochem'), ['Dr Abdur Rahim'])
+
+    def test_search_by_institution(self):
+        self.assertEqual(self.names(q='bcsir'), ['Nasir Uddin'])
+
+    def test_search_by_research_interest(self):
+        self.assertEqual(self.names(q='genomics'), ['Dr Abdur Rahim', 'Nasir Uddin'])
+
+    def test_search_by_username(self):
+        self.assertEqual(self.names(q='nasir'), ['Nasir Uddin'])
+
+    def test_every_word_must_match(self):
+        self.assertEqual(self.names(q='genomics dhaka'), ['Dr Abdur Rahim'])
+        self.assertEqual(self.names(q='genomics lecturer'), [])
+
+    def test_search_is_case_insensitive_and_ignores_extra_spaces(self):
+        self.assertEqual(self.names(q='  GENETIC   engineering '), ['Nasir Uddin'])
+
+    def test_no_match_shows_a_message_and_clear_link(self):
+        r = self.client.get(self.url, {'q': 'zzzz'})
+        self.assertContains(r, 'No members match your search.')
+        self.assertContains(r, '0 results for')
+        self.assertContains(r, 'Clear search')
+
+    def test_empty_search_lists_everyone_with_a_count(self):
+        r = self.client.get(self.url)
+        self.assertContains(r, '3 members')
+
+    def test_pending_members_never_show_up_in_search(self):
+        user = User.objects.create_user('ghost', 'g@example.com', 'x-pass-12345')
+        profile, _ = Profile.objects.get_or_create(user=user)
+        profile.full_name, profile.category, profile.status = 'Ghost Genomics', self.cat, Profile.PENDING
+        profile.save()
+        self.assertNotIn('Ghost Genomics', self.names(q='genomics'))
+
+    def test_search_only_looks_inside_the_current_category(self):
+        other = MemberCategory.objects.get(slug='general-member')
+        user = User.objects.create_user('other', 'o@example.com', 'x-pass-12345')
+        profile, _ = Profile.objects.get_or_create(user=user)
+        profile.full_name, profile.category, profile.status = 'Other Genomics', other, Profile.APPROVED
+        profile.research_interests = 'Genomics'
+        profile.save()
+        self.assertNotIn('Other Genomics', self.names(q='genomics'))
+
+    def test_pages_of_fifty_and_search_kept_in_page_links(self):
+        for i in range(55):
+            user = User.objects.create(username=f'bulk{i:02d}', email=f'b{i}@example.com')   # no password: fast
+            profile, _ = Profile.objects.get_or_create(user=user)
+            profile.full_name, profile.category, profile.status = f'Bulk Person {i:02d}', self.cat, Profile.APPROVED
+            profile.research_interests = 'Bulk research'
+            profile.save()
+        r = self.client.get(self.url, {'q': 'bulk'})
+        self.assertEqual(len(r.context['members']), 50)
+        self.assertContains(r, 'page=2&amp;q=bulk')
+        r2 = self.client.get(self.url, {'q': 'bulk', 'page': 2})
+        self.assertEqual(len(r2.context['members']), 5)
+        self.assertContains(r2, '>51<')                    # numbering continues on page 2
+
+    def test_search_box_has_the_five_fields_in_its_hint(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('name="q"', html)
+        self.assertIn('name, designation, department, institution or research interest', html)

@@ -889,10 +889,13 @@ class Project(models.Model):
 
     class Meta:
         ordering = ['order', 'id']
-        verbose_name = 'activity project'
+        verbose_name = 'Activities page project'
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse('core:project_detail', args=[self.slug])
 
     @property
     def image_url(self):

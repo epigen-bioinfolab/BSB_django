@@ -552,4 +552,5 @@ def activities(request):
 
 def project_detail(request, slug):
     project = get_object_or_404(Project, slug=slug, is_published=True)
-    return render(request, 'core/project_detail.html', {'project': project})
+    others = Project.objects.filter(is_published=True).exclude(pk=project.pk)
+    return render(request, 'core/project_detail.html', {'project': project, 'others': others})

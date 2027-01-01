@@ -13,6 +13,8 @@ from django.contrib import messages
 
 from .membership import FAILED, NOT_CONFIGURED, SENT, send_signup_code
 from .name_import import NameImportError, clean_name, names_from_text, read_upload
+from django.utils.html import format_html
+
 from .models import Project
 from .models import (InstitutionalRepresentative, MediaWingMember, OutreachWingMember,
                      EducationWingMember, MembershipWingMember, LegalWingMember)
@@ -384,4 +386,15 @@ for _wing in (MediaWingMember, OutreachWingMember, EducationWingMember,
 class ProjectAdmin(admin.ModelAdmin):
     list_display = ('title', 'order', 'is_published')
     list_editable = ('order', 'is_published')
+    list_filter = ('is_published',)
+    search_fields = ('title', 'summary', 'body')
     prepopulated_fields = {'slug': ('title',)}
+    fields = ('title', 'slug', 'summary', 'body', 'current_photo', 'image',
+              'order', 'is_published')
+    readonly_fields = ('current_photo',)
+
+    @admin.display(description='Photo now on the site')
+    def current_photo(self, obj):
+        if not obj.pk:
+            return 'Upload a photo below.'
+        return format_html('<img src="{}" alt="" style="max-width:320px">', obj.image_url)

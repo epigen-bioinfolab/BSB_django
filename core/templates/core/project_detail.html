@@ -5,9 +5,16 @@
 <section class="section-top" style="background-image:url({% static 'img/bg/section-top.png' %});background-size:cover;background-position:center;">
  <div class="container text-center"><div class="section-top-title"><h1>{{ project.title }}</h1></div></div>
 </section>
-<section class="section-padding"><div class="container" style="max-width:860px">
- <img src="{{ project.image_url }}" class="img-fluid mb-4" alt="{{ project.title }}">
- {{ project.body|default:project.summary|linebreaks }}
- <p class="mt-4"><a href="{% url 'core:activities' %}">Back to all projects</a></p>
-</div></section>
+<section class="blog-page section-padding"><div class="container"><div class="row">
+ <div class="col-lg-8"><div class="post-slide-blog">
+  <div class="blog-img bc_bottom"><img src="{{ project.image_url }}" class="img-fluid" alt="{{ project.title }}"></div>
+  <h2 class="mt-4">{{ project.title }}</h2>
+  {{ project.body|default:project.summary|linebreaks }}
+ </div>
+ <p class="mt-4"><a href="{% url 'core:activities' %}">&larr; Back to all projects</a></p></div>
+ <div class="col-lg-4"><div class="latest_blog"><h4 class="blog_sidebar_title">Other projects</h4>
+  {% for item in others %}<div class="single_latest_blog"><a href="{{ item.get_absolute_url }}"><h4>{{ item.title }}</h4></a></div>
+  {% empty %}<p>No other projects yet.</p>{% endfor %}
+ </div></div>
+</div></div></section>
 {% endblock %}

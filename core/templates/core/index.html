@@ -64,6 +64,13 @@
 		.hm-head h2 { font-size:31px; }
 	}
 	@media (prefers-reduced-motion: reduce) { .hm-btn, .hm-tile, .hm-card, .hm-card::before { transition:none; } }
+	/* smaller hero text, centred on the screen */
+	.hm-hero { padding:130px 0; }
+	.hm-hero h1 small { font-size:clamp(16px,1.6vw,26px); }
+	.hm-hero h1 span { font-size:clamp(26px,3.4vw,54px); }
+	.hm-rule { width:64px; height:3px; margin:18px auto 20px; }
+	.hm-lead { max-width:660px; margin-bottom:28px; font-size:clamp(15px,1.15vw,18px); }
+	.hm-btn { padding:12px 30px; font-size:15px; }
 </style>
 {% endblock %}
 

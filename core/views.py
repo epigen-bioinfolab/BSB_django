@@ -1,4 +1,6 @@
 import logging
+
+from .models import Project
 from datetime import timedelta
 
 from django.contrib.auth import update_session_auth_hash
@@ -540,3 +542,14 @@ def reset_password(request):
             error = 'That code is wrong or has expired. You can request a new one.'
     return render(request, 'core/reset_password.html', {
         'email': email, 'error': error, 'errors': errors})
+
+
+# ------------------------------------------------------------ activity projects
+def activities(request):
+    return render(request, 'core/activities.html', {
+        'projects': Project.objects.filter(is_published=True)})
+
+
+def project_detail(request, slug):
+    project = get_object_or_404(Project, slug=slug, is_published=True)
+    return render(request, 'core/project_detail.html', {'project': project})

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ project.title }} | BSB{% endblock %}
+{% block content %}
+<section class="section-top" style="background-image:url({% static 'img/bg/section-top.png' %});background-size:cover;background-position:center;">
+ <div class="container text-center"><div class="section-top-title"><h1>{{ project.title }}</h1></div></div>
+</section>
+<section class="section-padding"><div class="container" style="max-width:860px">
+ <img src="{{ project.image_url }}" class="img-fluid mb-4" alt="{{ project.title }}">
+ {{ project.body|default:project.summary|linebreaks }}
+ <p class="mt-4"><a href="{% url 'core:activities' %}">Back to all projects</a></p>
+</div></section>
+{% endblock %}

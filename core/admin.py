@@ -13,6 +13,7 @@ from django.contrib import messages
 
 from .membership import FAILED, NOT_CONFIGURED, SENT, send_signup_code
 from .name_import import NameImportError, clean_name, names_from_text, read_upload
+from .models import Project
 from .models import (InstitutionalRepresentative, MediaWingMember, OutreachWingMember,
                      EducationWingMember, MembershipWingMember, LegalWingMember)
 from .models import (Activity, GalleryPhoto, Award, ContactMessage, Education, Event, Experience,
@@ -377,3 +378,10 @@ class InstitutionalRepresentativeAdmin(_CommitteeAdmin):
 for _wing in (MediaWingMember, OutreachWingMember, EducationWingMember,
               MembershipWingMember, LegalWingMember):
     admin.site.register(_wing, ExecutiveMemberAdmin)
+
+
+@admin.register(Project)
+class ProjectAdmin(admin.ModelAdmin):
+    list_display = ('title', 'order', 'is_published')
+    list_editable = ('order', 'is_published')
+    prepopulated_fields = {'slug': ('title',)}

@@ -873,3 +873,29 @@ class PasswordResetCode(models.Model):
     code_hash = models.CharField(max_length=128)
     created_at = models.DateTimeField(default=timezone.now)
     attempts = models.PositiveSmallIntegerField(default=0)
+
+
+class Project(models.Model):
+    """One card on the Activities page, with its own "View Project" page."""
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=200, unique=True)
+    summary = models.TextField('short text', help_text='Shown on the Activities page.')
+    body = models.TextField(
+        'full details', blank=True, help_text='Shown on the View Project page.')
+    image = models.ImageField(upload_to='projects/', blank=True)
+    default_image = models.CharField(max_length=100, blank=True, editable=False)
+    order = models.PositiveSmallIntegerField(default=0, help_text='Lower numbers first.')
+    is_published = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['order', 'id']
+        verbose_name = 'activity project'
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def image_url(self):
+        if self.image:
+            return self.image.url
+        return static(self.default_image or 'img/blog/1.jpg')

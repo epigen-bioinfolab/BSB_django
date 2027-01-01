@@ -303,3 +303,6 @@ color: #ffaa17 !important; }
  .site-navbar .container > .row > .d-xl-none{margin-left:auto;}
 }
 @media (max-width:767px){ .site-logo img{width:84px;} }
+/* keep the desktop menu on one line */
+@media (min-width:1440px) and (max-width:1799px){ .site-navbar .site-navigation .site-menu > li > a{padding-left:11px;padding-right:11px;} }
+@media (min-width:1200px){ .site-navbar .site-navigation .site-menu.main-menu{white-space:nowrap;} .site-navbar .site-navigation .site-menu .dropdown{white-space:normal;} }

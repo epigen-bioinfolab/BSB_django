@@ -618,7 +618,7 @@ class MemberListTests(TestCase):
     def test_default_categories_exist_in_the_right_order(self):
         names = list(MemberCategory.objects.values_list('name', flat=True))
         self.assertEqual(names, ['Founding Members', 'Advisory Committee', 'Executive Committee',
-                                 'Life Members', 'General Members', 'General Members (Student)'])
+                                 'Life Members', 'General Members', 'General Members (Student)', 'Institutional Representatives', 'Wings'])
         self.assertTrue(MemberCategory.objects.get(slug='executive-committee').show_designation)
         self.assertEqual(MemberCategory.objects.get(slug='founding-member').static_group, 'founding')
         self.assertEqual(MemberCategory.objects.get(slug='executive-committee').static_group, 'executive')

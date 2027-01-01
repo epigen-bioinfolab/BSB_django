@@ -209,6 +209,12 @@ def members(request, category):
         context['entries'] = _committee(CommitteeMember.FOUNDING)
     elif cat.static_group == MemberCategory.STATIC_EXECUTIVE:
         context['entries'] = _committee(CommitteeMember.EXECUTIVE)
+    elif cat.static_group == MemberCategory.STATIC_REPS:
+        context['tables'] = [('', _committee(CommitteeMember.REPRESENTATIVE))]
+        context['column'] = 'Institution'
+    elif cat.static_group == MemberCategory.STATIC_WINGS:
+        context['tables'] = [(label, _committee(key)) for key, label in CommitteeMember.WINGS]
+        context['column'] = 'Designation'
     else:
         profiles = (Profile.objects
                     .filter(category=cat, status=Profile.APPROVED)

@@ -89,6 +89,28 @@
 					<p class="ml-empty">To be announced.</p>
 					{% endif %}
 				</div>
+				{% elif tables %}
+				{% for heading, rows in tables %}
+				<div class="ml-wrap mb-5">
+					{% if heading %}<h3 class="text-center mb-3">{{ heading }}</h3>{% endif %}
+					{% if rows %}
+					<table class="ml-table">
+						<thead><tr><th>#</th><th>Name</th><th class="ml-des">{{ column }}</th></tr></thead>
+						<tbody>
+						{% for e in rows %}
+						<tr>
+							<td class="ml-no">{{ forloop.counter }}</td>
+							<td>{% if e.profile_url %}<a href="{{ e.profile_url }}">{{ e.name }}</a>{% else %}{{ e.name }}{% endif %}</td>
+							<td class="ml-des">{% if column == 'Institution' %}{{ e.institution|default:"&mdash;" }}{% else %}{{ e.designation|default:"&mdash;" }}{% endif %}</td>
+						</tr>
+						{% endfor %}
+						</tbody>
+					</table>
+					{% else %}
+					<p class="ml-empty">To be announced.</p>
+					{% endif %}
+				</div>
+				{% endfor %}
 				{% else %}
 			</div><!--- END CONTAINER -->
 			<div class="ml-wide">

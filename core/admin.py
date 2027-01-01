@@ -13,6 +13,8 @@ from django.contrib import messages
 
 from .membership import FAILED, NOT_CONFIGURED, SENT, send_signup_code
 from .name_import import NameImportError, clean_name, names_from_text, read_upload
+from .models import (InstitutionalRepresentative, MediaWingMember, OutreachWingMember,
+                     EducationWingMember, MembershipWingMember, LegalWingMember)
 from .models import (Activity, GalleryPhoto, Award, ContactMessage, Education, Event, Experience,
                      ExecutiveMember, FoundingMember, MemberCategory,
                      MembershipApplication, Post, Profile, ProfessionalMembership,
@@ -363,3 +365,15 @@ class ActivityAdmin(admin.ModelAdmin):
 class GalleryPhotoAdmin(admin.ModelAdmin):
     list_display = ('__str__', 'taken_on', 'is_published')
     list_filter = ('is_published',)
+
+
+@admin.register(InstitutionalRepresentative)
+class InstitutionalRepresentativeAdmin(_CommitteeAdmin):
+    list_display = ('name', 'institution', 'order', 'is_active')
+    search_fields = ('name', 'institution')
+    fields = ('name', 'institution', 'user', 'order', 'is_active')
+
+
+for _wing in (MediaWingMember, OutreachWingMember, EducationWingMember,
+              MembershipWingMember, LegalWingMember):
+    admin.site.register(_wing, ExecutiveMemberAdmin)

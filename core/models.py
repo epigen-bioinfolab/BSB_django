@@ -60,6 +60,9 @@ class MemberCategory(models.Model):
         (STATIC_FOUNDING, 'Typed in: Founding members (cards with photos)'),
         (STATIC_EXECUTIVE, 'Typed in: Executive committee (Name and Designation table)'),
     ]
+    STATIC_REPS, STATIC_WINGS = 'reps', 'wings'
+    STATIC_CHOICES += [(STATIC_REPS, 'Typed in: Institutional representatives'),
+                       (STATIC_WINGS, 'Typed in: Wings (five tables)')]
     static_group = models.CharField(
         'page content', max_length=10, choices=STATIC_CHOICES, blank=True, default='',
         help_text='"Typed in" pages show the entries you add under Founding members or '
@@ -489,11 +492,16 @@ class CommitteeMember(models.Model):
     by an admin. The person does not need an account; if they have one, pick it
     and the name becomes a link to their profile."""
     FOUNDING, EXECUTIVE = 'founding', 'executive'
-    GROUP_CHOICES = [(FOUNDING, 'Founding member'), (EXECUTIVE, 'Executive committee')]
+    REPRESENTATIVE = 'rep'
+    WINGS = [('media', 'Media'), ('outreach', 'Outreach'), ('education', 'Education'),
+             ('membership', 'Membership'), ('legal', 'Legal')]
+    GROUP_CHOICES = [(FOUNDING, 'Founding member'), (EXECUTIVE, 'Executive committee'),
+                     (REPRESENTATIVE, 'Institutional representative')] + WINGS
 
     group = models.CharField(max_length=10, choices=GROUP_CHOICES, db_index=True)
     name = models.CharField(max_length=160)
     designation = models.CharField(max_length=160, blank=True)
+    institution = models.CharField(max_length=200, blank=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
         related_name='committee_entries', verbose_name='account (optional)',
@@ -572,6 +580,84 @@ class ExecutiveMember(CommitteeMember):
         super().save(*args, **kwargs)
 
 
+class InstitutionalRepresentative(CommitteeMember):
+    objects = _GroupManager('rep')
+
+    class Meta:
+        proxy = True
+        verbose_name = 'institutional representative'
+        verbose_name_plural = 'institutional representatives'
+
+    def save(self, *args, **kwargs):
+        self.group = 'rep'
+        super().save(*args, **kwargs)
+
+
+class MediaWingMember(CommitteeMember):
+    objects = _GroupManager('media')
+
+    class Meta:
+        proxy = True
+        verbose_name = 'media wing member'
+        verbose_name_plural = 'media wing'
+
+    def save(self, *args, **kwargs):
+        self.group = 'media'
+        super().save(*args, **kwargs)
+
+
+class OutreachWingMember(CommitteeMember):
+    objects = _GroupManager('outreach')
+
+    class Meta:
+        proxy = True
+        verbose_name = 'outreach wing member'
+        verbose_name_plural = 'outreach wing'
+
+    def save(self, *args, **kwargs):
+        self.group = 'outreach'
+        super().save(*args, **kwargs)
+
+
+class EducationWingMember(CommitteeMember):
+    objects = _GroupManager('education')
+
+    class Meta:
+        proxy = True
+        verbose_name = 'education wing member'
+        verbose_name_plural = 'education wing'
+
+    def save(self, *args, **kwargs):
+        self.group = 'education'
+        super().save(*args, **kwargs)
+
+
+class MembershipWingMember(CommitteeMember):
+    objects = _GroupManager('membership')
+
+    class Meta:
+        proxy = True
+        verbose_name = 'membership wing member'
+        verbose_name_plural = 'membership wing'
+
+    def save(self, *args, **kwargs):
+        self.group = 'membership'
+        super().save(*args, **kwargs)
+
+
+class LegalWingMember(CommitteeMember):
+    objects = _GroupManager('legal')
+
+    class Meta:
+        proxy = True
+        verbose_name = 'legal wing member'
+        verbose_name_plural = 'legal wing'
+
+    def save(self, *args, **kwargs):
+        self.group = 'legal'
+        super().save(*args, **kwargs)
+
+
 # ------------------------------------------------------ membership applications
 SIGNUP_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'      # no 0/O, 1/I/L
 
@@ -598,8 +684,8 @@ class MembershipApplication(models.Model):
     # Fees follow Article IV of the constitution. Edit here if the committee changes them.
     FEES = {
         LIFE: 'Tk. 5,000 (one time)',
-        GENERAL: 'Tk. 500 per year + Tk. 200 admission fee',
-        STUDENT: 'Tk. 200 per year + Tk. 200 admission fee',
+        GENERAL: 'Tk. 1,000 per year (January to December)',
+        STUDENT: 'Tk. 500 per year (January to December)',
     }
     # Which member category a new member is placed in (see Member categories in the admin).
     CATEGORY_SLUGS = {

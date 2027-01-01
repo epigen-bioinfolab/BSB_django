@@ -320,7 +320,7 @@ User = get_user_model()
 APPLICATION = {
     'membership_type': 'general', 'full_name': 'Rahim Uddin', 'phone': '01700000000',
     'email': 'rahim@example.com', 'address_line1': '12 Road', 'city': 'Dhaka',
-    'country': 'Bangladesh', 'organization': 'University of Dhaka',
+    'country': 'Bangladesh', 'organization': 'University of Dhaka', 'department': 'Genetics', 'education_department': 'Genetics',
     'designation': 'Lecturer', 'institution': 'University of Dhaka', 'degree': 'Masters',
 }
 

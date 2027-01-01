@@ -235,8 +235,9 @@ class MembershipApplicationForm(forms.ModelForm):
         ('Applicant Information', ['full_name', 'phone', 'email']),
         ('Current Address', ['address_line1', 'address_line2', 'city',
                              'zip_code', 'state', 'country']),
-        ('Affiliation', ['organization', 'designation']),
-        ('Education Information', ['institution', 'degree']),
+        ('Affiliation', ['department', 'organization', 'designation']),
+        ('Education Information', ['education_department', 'institution', 'degree',
+                                  'student_id_card']),
         ('Work Address (optional)', ['work_phone', 'work_email', 'work_city',
                                      'work_zip_code', 'work_state', 'work_country']),
         ('Payment', ['payment_trx_id', 'payment_proof']),
@@ -246,7 +247,8 @@ class MembershipApplicationForm(forms.ModelForm):
         model = MembershipApplication
         fields = ['membership_type', 'full_name', 'phone', 'email',
                   'address_line1', 'address_line2', 'city', 'zip_code', 'state', 'country',
-                  'organization', 'designation', 'institution', 'degree',
+                  'department', 'organization', 'designation',
+                  'education_department', 'institution', 'degree', 'student_id_card',
                   'work_phone', 'work_email', 'work_city', 'work_zip_code',
                   'work_state', 'work_country',
                   'payment_trx_id', 'payment_proof']
@@ -256,7 +258,10 @@ class MembershipApplicationForm(forms.ModelForm):
         'full_name': 'Full name', 'phone': 'Phone number', 'email': 'Email',
         'address_line1': 'Address line 1', 'address_line2': 'Address line 2',
         'city': 'City', 'zip_code': 'ZIP code', 'state': 'Division / State',
-        'country': 'Country', 'organization': 'Organization', 'designation': 'Designation',
+        'country': 'Country', 'organization': 'Institution',
+        'department': 'Department / Division',
+        'education_department': 'Department / Division',
+        'student_id_card': 'Student ID card (image or PDF)', 'designation': 'Designation',
         'institution': 'Institution', 'degree': 'Highest degree',
         'work_phone': 'Phone', 'work_email': 'Email', 'work_city': 'City',
         'work_zip_code': 'ZIP code', 'work_state': 'Division / State',
@@ -286,6 +291,20 @@ class MembershipApplicationForm(forms.ModelForm):
             {'class': 'pf-input', 'placeholder': 'Type the letters', 'autocomplete': 'off',
              'autocapitalize': 'characters', 'spellcheck': 'false'})
         self.fields['payment_proof'].widget.attrs['accept'] = 'image/*,.pdf'
+        self.fields['student_id_card'].widget.attrs['accept'] = 'image/*,.pdf'
+        self.fields['department'].required = True
+        self.fields['education_department'].required = True
+
+    def clean_student_id_card(self):
+        return self._check_upload('student_id_card')
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('membership_type') != MembershipApplication.STUDENT:
+            cleaned['student_id_card'] = None      # only students send one
+        elif not cleaned.get('student_id_card') and 'student_id_card' not in self.errors:
+            self.add_error('student_id_card', 'Please upload your student ID card.')
+        return cleaned
 
     def section_fields(self):
         return [(title, [self[n] for n in names]) for title, names in self.sections]
@@ -312,7 +331,10 @@ class MembershipApplicationForm(forms.ModelForm):
         return value
 
     def clean_payment_proof(self):
-        f = self.cleaned_data.get('payment_proof')
+        return self._check_upload('payment_proof')
+
+    def _check_upload(self, name):
+        f = self.cleaned_data.get(name)
         if f:
             if f.size > 5 * 1024 * 1024:
                 raise forms.ValidationError('Please upload a file under 5 MB.')

@@ -1,3 +1,5 @@
+import os
+import uuid
 import re
 import secrets
 
@@ -672,6 +674,11 @@ def normalize_code(value):
     return re.sub(r'[^A-Za-z0-9]', '', value or '').upper()
 
 
+def student_card_path(instance, filename):
+    """A random file name, so an ID card cannot be found by guessing."""
+    return f'applications/student-ids/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}'
+
+
 class MembershipApplication(models.Model):
     """The Apply for membership form. An admin approves it; approval creates a
     one-time sign-up code that is emailed to the applicant."""
@@ -719,8 +726,11 @@ class MembershipApplication(models.Model):
     country = models.CharField(max_length=80, default='Bangladesh')
 
     # Affiliation and education
-    organization = models.CharField(max_length=160)
+    department = models.CharField('department / division', max_length=160, blank=True)
+    organization = models.CharField('institution', max_length=160)
     designation = models.CharField(max_length=120)
+    education_department = models.CharField(
+        'department / division (education)', max_length=160, blank=True)
     institution = models.CharField(max_length=160)
     degree = models.CharField(max_length=20, choices=DEGREE_CHOICES)
 
@@ -732,6 +742,8 @@ class MembershipApplication(models.Model):
     work_state = models.CharField('work division / state', max_length=80, blank=True)
     work_country = models.CharField(max_length=80, blank=True)
 
+    student_id_card = models.FileField(
+        'student ID card', upload_to=student_card_path, blank=True)
     payment_trx_id = models.CharField(
         'payment transaction ID', max_length=80, blank=True,
         help_text='Bank transaction ID given by the applicant.')

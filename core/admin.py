@@ -227,11 +227,12 @@ class MembershipApplicationAdmin(admin.ModelAdmin):
         ('Applicant', {'fields': ('full_name', 'phone', 'email')}),
         ('Current address', {'fields': ('address_line1', 'address_line2', 'city',
                                         'zip_code', 'state', 'country')}),
-        ('Affiliation and education', {'fields': ('organization', 'designation',
-                                                  'institution', 'degree')}),
+        ('Affiliation and education', {'fields': ('department', 'organization', 'designation',
+                                                  'education_department', 'institution', 'degree')}),
         ('Work address', {'fields': ('work_phone', 'work_email', 'work_city',
                                      'work_zip_code', 'work_state', 'work_country')}),
         ('Payment', {'fields': ('payment_trx_id', 'payment_proof')}),
+        ('Student ID (student applications)', {'fields': ('student_id_card',)}),
     )
 
     @admin.display(boolean=True, description='Account made')

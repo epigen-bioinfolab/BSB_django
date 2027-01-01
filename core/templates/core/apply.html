@@ -60,8 +60,8 @@
 						<h3 class="ap-sec">{{ title }}</h3>
 						<div class="pf-grid">
 							{% for f in fields %}
-							<div>
-								<label class="pf-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span style="color:#b42318">*</span>{% endif %}</label>
+							<div{% if f.name == 'student_id_card' %} id="ap-student"{% endif %}>
+								<label class="pf-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required or f.name == 'student_id_card' %} <span style="color:#b42318">*</span>{% endif %}</label>
 								{{ f }}
 								{% for e in f.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
 								{% if f.help_text %}<div class="pf-help">{{ f.help_text }}</div>{% endif %}
@@ -89,7 +89,14 @@
 						{% for e in form.captcha_answer.errors %}<div class="pf-err">{{ e }}</div>{% endfor %}
 						<script>
 						(function () {
-							var img = document.getElementById('captcha-img'), base = img.getAttribute('src');
+							var card = document.getElementById('ap-student');
+function showCard() {
+var picked = document.querySelector('input[name="membership_type"]:checked');
+card.hidden = !(picked && picked.value === 'student');
+}
+document.querySelectorAll('input[name="membership_type"]').forEach(function (r) { r.addEventListener('change', showCard); });
+showCard();
+var img = document.getElementById('captcha-img'), base = img.getAttribute('src');
 							document.getElementById('captcha-new').addEventListener('click', function () {
 								img.src = base + '?t=' + Date.now();
 							});

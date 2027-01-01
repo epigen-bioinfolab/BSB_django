@@ -51,6 +51,7 @@ def fill_profile_from_application(app, user):
     profile.full_name = app.full_name
     profile.designation = app.designation
     profile.institution = app.organization
+    profile.department = app.department
     profile.phone = app.phone
     profile.status = Profile.APPROVED          # already vetted when the application was approved
     slug = MembershipApplication.CATEGORY_SLUGS.get(app.membership_type)
@@ -58,7 +59,8 @@ def fill_profile_from_application(app, user):
     profile.save()
     if app.institution and not profile.education_set.exists():
         Education.objects.create(
-            profile=profile, degree=app.get_degree_display(), institute=app.institution)
+            profile=profile, degree=app.get_degree_display(), institute=', '.join(
+                filter(None, [app.education_department, app.institution])))
     app.user = user
     app.save(update_fields=['user'])
     return profile
